@@ -9,7 +9,7 @@ const LIENS = [
   { href: "/", nom: "Accueil", actif: (p: string) => p === "/" },
   { href: "/mentors", nom: "Mentors", actif: (p: string) => /^\/(mentors|reservation)/.test(p) },
   { href: "/loisirs", nom: "Loisirs", actif: (p: string) => p.startsWith("/loisirs") },
-  { href: "/tableau-de-bord", nom: "Tableau de bord", actif: (p: string) => /^\/(tableau-de-bord|messages|proposer)/.test(p) },
+  { href: "/tableau-de-bord", nom: "Tableau de bord", actif: (p: string) => /^\/(tableau-de-bord|messages|proposer|espace|admin)/.test(p) },
 ];
 
 export function Navigation() {
