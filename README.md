@@ -22,6 +22,8 @@ npm install
 npm run dev     # http://localhost:3000
 ```
 
+Pour le voir sur un téléphone du même Wi-Fi, ouvre l'adresse « Network » affichée par `npm run dev` (par exemple `http://192.168.1.20:3000`).
+
 `npm run build` crée le site complet dans `web/out`. Ce sont des fichiers statiques : ils s'installent sur n'importe quel hébergement, y compris un hébergement PHP classique.
 
 ## Les pages
