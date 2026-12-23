@@ -1,0 +1,36 @@
+1:"$Sreact.fragment"
+2:"/Lisungi/_next/static/chunks/11y143ini48mn.js"
+3:"/Lisungi/_next/static/chunks/2jz4c8mthcoy2.js"
+4:I[88589,["$2","$3"],"Navigation"]
+5:I[39756,["$2","$3"],"default"]
+6:I[37457,["$2","$3"],"default"]
+7:I[18355,["$2","$3"],"PiedDePage"]
+8:I[26321,["$2","$3"],"Annonces"]
+13:"$Sreact.suspense"
+14:"/Lisungi/_next/static/chunks/2hyg1vyvggz5m.js"
+15:I[8503,["$2","$3","$14"],"DossierMentor"]
+16:I[97367,["$2","$3"],"OutletBoundary"]
+19:"ViewportBoundary"
+1a:I[97367,["$2","$3"],"$19"]
+1b:"MetadataBoundary"
+1c:I[97367,["$2","$3"],"$1b"]
+1d:I[27201,["$2","$3"],"IconMark"]
+:HL["/Lisungi/_next/static/chunks/2pq53c7z-pd17.css","style"]
+a:X
+d:X
+d:C
+12:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"contenu py-[22px] lg:pt-[45px] lg:pb-24","children":["$","div",null,{"className":"mx-auto flex max-w-[860px] flex-col gap-6 lg:gap-8","children":[["$","header",null,{"className":"flex flex-col gap-3","children":[["$","p",null,{"className":"text-[14px]/[19px] font-bold text-brique","children":"Étape 2 sur 2"}],["$","h1",null,{"className":"titre text-[46px]/[48px] lg:text-[72px]/[74px]","children":"Ton dossier."}],["$","p",null,{"className":"text-[17px]/[25px] text-doux lg:text-[20px]/[29px]","children":"Dis-nous qui tu es. L’équipe Lisungi vérifie ton dossier avant d’ouvrir ton espace mentor."}]]}],["$","$13",null,{"children":["$","$L15",null,{}]}]]}]}],[["$","script","script-0",{"src":"/Lisungi/_next/static/chunks/2hyg1vyvggz5m.js","async":true}]],["$","$L16",null,{"children":["$","$13",null,{"name":"Next.MetadataOutlet","children":"$@17"}]}]]}],"p":"$@18","v":null,"s":"$a"}}]]
+10:[["children",{"s":"dossier","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@11","v":"$d","s":"$a"},"c":"$Q12"}]]
+e:[["children",{"s":"mentor","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@f","v":"$d","s":"$a"},"c":"$Q10"}]]
+b:[["children",{"s":"inscription","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@c","v":"$d","s":"$a"},"c":"$Qe"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/Lisungi/_next/static/chunks/2pq53c7z-pd17.css","precedence":"next"}],["$","script","script-0",{"src":"/Lisungi/_next/static/chunks/11y143ini48mn.js","async":true}],["$","script","script-1",{"src":"/Lisungi/_next/static/chunks/2jz4c8mthcoy2.js","async":true}]],["$","html",null,{"lang":"fr","className":"_2RIDMa_variable dT4PGq_variable","children":["$","body",null,{"className":"flex min-h-dvh flex-col","children":[["$","$L4",null,{}],["$","main",null,{"className":"flex-1","children":["$","$L5",null,{"parallelRouterKey":"children","template":["$","div",null,{"className":"entree","children":["$","$L6",null,{}]}],"templateStyles":[],"templateScripts":null,"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}],["$","$L7",null,{}],["$","$L8",null,{}]]}]}]]}],"p":"$@9","v":null,"s":"$a"},"c":"$Qb"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1a",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$13",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Mon dossier de mentor · Lisungi"}],["$","meta","1",{"name":"description","content":"Trouve des étudiants expérimentés et des diplômés qui peuvent te conseiller ou t’aider dans tes cours au Maroc."}],["$","link","2",{"rel":"icon","href":"/Lisungi/icon.svg?icon.1vhihyyacj94g.svg","sizes":"any","type":"image/svg+xml"}],["$","$L1d","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1e","v":null,"s":"$a"}},"u":"$@1f","b":"CnkvN9QSnBGVo5dylBryR"}
+17:null
+a:300
+1f:true
+a:C
+11:"$undefined"
+f:"$undefined"
+c:"$undefined"
+9:"$undefined"
+1e:"$undefined"
+18:"$undefined"
