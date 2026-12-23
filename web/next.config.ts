@@ -6,8 +6,6 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
-  // Pendant `npm run dev` : autorise les téléphones du même Wi-Fi à ouvrir le site.
-  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
   // Active Tailwind CSS.
   turbopack: {
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"] } },
