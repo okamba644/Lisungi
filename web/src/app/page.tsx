@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/Image";
 import type { CSSProperties } from "react";
 import { Icone } from "@/components/Icones";
 import { Bouton } from "@/components/ui";

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/Image";
 import { useState } from "react";
 import type { Compte } from "@/lib/demo-espaces";
 import { Champ, Liste } from "./Acces";

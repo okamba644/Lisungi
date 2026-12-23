@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image from "@/components/Image";
 import { notFound } from "next/navigation";
 import { ActionAVenir } from "@/components/ActionAVenir";
 import { Bouton, EnTetePage, Etiquette } from "@/components/ui";

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/Image";
 import { useState } from "react";
 import type { Activite } from "@/lib/types";
 import { Bouton, Etiquette, classesEtiquette } from "./ui";
