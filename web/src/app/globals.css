@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* Couleurs et polices relevées dans les maquettes Figma */
+@theme {
+  --color-page: #fceff0;
+  --color-prune: #3b1235;
+  --color-corail: #c8371f;
+  --color-brique: #a92c17;
+  --color-doux: #6b4664;
+  --color-rose: #f8dad6;
+  --color-sable: #ffe3c2;
+  --color-ligne: #ebcfd2;
+  --color-saumon: #f7a48f;
+  --color-case: #9a7c94;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-titre: var(--font-bricolage), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+    color: var(--color-prune);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+  button,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-corail);
+    outline-offset: 2px;
+  }
+}
+
+@utility titre {
+  font-family: var(--font-titre);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Marges latérales communes à toutes les pages */
+@utility contenu {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 20px;
+  @variant lg {
+    padding-inline: 72px;
+  }
+}
+
+/* Ligne pointillée du billet, entre le corps et le talon */
+@utility pointille-haut {
+  background-image: repeating-linear-gradient(90deg, var(--color-saumon) 0 8px, transparent 8px 16px);
+  background-size: 100% 3px;
+  background-repeat: no-repeat;
+}
+@utility pointille-gauche {
+  background-image: repeating-linear-gradient(180deg, var(--color-saumon) 0 8px, transparent 8px 16px);
+  background-size: 3px 100%;
+  background-repeat: no-repeat;
+}
