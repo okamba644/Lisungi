@@ -10,7 +10,7 @@ Plateforme d'entraide entre étudiants africains au Maroc : trouver un mentor, r
 | `web/` | Le site : Next.js, TypeScript, Tailwind CSS |
 | `maquettes/` | Les 30 écrans actuels, en deux formats : `ordinateur/` (1440 px) et `mobile/` (390 px) |
 | `emails/` | L'e-mail envoyé au mentor quand son dossier est validé |
-| `base/` et `compose.yml` | Ajoutés ensuite : base de données MySQL et environnement Docker (pas encore dans cette version) |
+| `base/` et `compose.yml` | Les tables MySQL et l’environnement Docker (voir `base/LISEZMOI.md`) |
 
 Le serveur (PHP + SQL) viendra dans un dossier `api/`, à côté de `web/`.
 

@@ -1,0 +1,52 @@
+# Demarrer : docker compose up -d --build
+# Avec phpMyAdmin : docker compose --profile outils up -d
+name: lisungi
+
+services:
+  site:
+    build:
+      context: .
+      dockerfile: docker/site.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${PORT_SITE:-8080}:80"
+
+  base:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: lisungi
+      MYSQL_USER: lisungi
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Remplis MYSQL_PASSWORD dans le fichier .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Remplis MYSQL_ROOT_PASSWORD dans le fichier .env}
+      TZ: Africa/Casablanca
+    volumes:
+      - donnees_base:/var/lib/mysql
+      # Lu seulement au premier demarrage, quand la base est vide.
+      - ./base/01-tables.sql:/docker-entrypoint-initdb.d/01-tables.sql:ro
+    ports:
+      # Accessible depuis cette machine seulement. 3307 evite un conflit avec XAMPP.
+      - "127.0.0.1:${PORT_BASE:-3307}:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    profiles: ["outils"]
+    restart: unless-stopped
+    environment:
+      PMA_HOST: base
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      base:
+        condition: service_healthy
+
+volumes:
+  donnees_base:
