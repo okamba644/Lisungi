@@ -75,7 +75,7 @@ export function Annuaire({ mentors, paysInitial = "", villeInitiale = "" }: { me
   };
 
   return (
-    <section className="contenu flex flex-col gap-[17px] py-6 lg:py-8">
+    <section id="annuaire" className="contenu flex flex-col gap-[17px] py-6 lg:py-8">
       <label className="flex items-center gap-[10px] rounded-[10px] border border-ligne bg-white px-[14px] py-[13px] focus-within:outline-2 focus-within:outline-corail">
         <Icone nom="recherche" className="text-corail" />
         <input

@@ -13,6 +13,7 @@ export default function Page() {
         <Etiquette ton="sable" taille="px-[10px] py-[5px]">SUPER ADMIN</Etiquette>
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Toute l’activité.</h1>
         <p className="text-[15px]/[20px] text-white/80 lg:text-[17px]/[23px]">Lundi 11 janvier 2027 · 2 mentors attendent ta validation.</p>
+        <Bouton href="/admin/mentors" className="mt-1 justify-center px-5 py-[13px] text-[15px]/[19px]! lg:self-start">Voir les dossiers</Bouton>
       </section>
 
       <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -51,7 +52,7 @@ export default function Page() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Bouton style="contour" className="px-4 py-2">Voir le dossier</Bouton>
+                  <Bouton href="/admin/dossier" style="contour" className="px-4 py-2">Voir le dossier</Bouton>
                   <Bouton className="px-4 py-2">Valider</Bouton>
                 </div>
               </li>

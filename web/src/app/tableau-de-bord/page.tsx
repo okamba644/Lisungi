@@ -1,122 +1,117 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionAVenir } from "@/components/ActionAVenir";
-import { Bouton, Etiquette, Portrait, classesEtiquette } from "@/components/ui";
+import { Avatar, CARTE, CadreEspace, MENU_ETUDIANT, Pastille, TITRE_CARTE } from "@/components/Espace";
+import { Bouton, Etiquette } from "@/components/ui";
 import { lireEspaceEtudiant } from "@/lib/api";
-import { dateMoyenne } from "@/lib/format";
+import { COURS_ETUDIANT, FILS_ETUDIANT } from "@/lib/demo-espaces";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
-const MENU = [
-  { href: "/tableau-de-bord", nom: "Vue d’ensemble" },
-  { href: "/tableau-de-bord#seances", nom: "Mes séances" },
-  { href: "/messages", nom: "Messages" },
-  { href: "/tableau-de-bord#factures", nom: "Mes factures" },
-  { href: "/loisirs", nom: "Loisirs" },
-];
-const RACCOURCIS = [
-  { href: "#seances", nom: "Mes séances" },
-  { href: "/messages", nom: "Messages" },
-  { href: "#factures", nom: "Factures" },
-];
-const CARTE = "flex flex-col gap-[11px] rounded-[16px] border border-ligne bg-white p-[17px]";
-const LARGE = "px-[15px] py-[11px] max-lg:justify-center lg:self-start";
-
+/** Espace étudiant : ses cours en ce moment et le résumé de ses conversations. */
 export default async function PageTableauDeBord() {
-  const { prenom, seance, conversation, facture } = await lireEspaceEtudiant();
+  const { prenom, facture } = await lireEspaceEtudiant();
+  const nonLus = FILS_ETUDIANT.reduce((n, f) => n + f.nonLus, 0);
   const indicateurs = [
-    { n: 1, nom: "Séance à venir" },
-    { n: conversation.nonLus, nom: "Message non lu" },
-    { n: 1, nom: "Facture disponible" },
+    { n: COURS_ETUDIANT.length, nom: "Cours en ce moment" },
+    { n: nonLus, nom: "Messages non lus" },
+    { n: 1, nom: "Facture à payer" },
   ];
   return (
-    <div className="contenu flex items-start gap-[19px] py-[22px] lg:py-[30px]">
-      <nav aria-label="Mon espace" className="hidden w-[220px] shrink-0 flex-col gap-[7px] rounded-[16px] border border-ligne bg-white p-[14px] lg:flex">
-        <span className="text-[11px]/[15px] font-bold text-doux">MON ESPACE</span>
-        {MENU.map((l, i) => (
-          <Link
-            key={l.nom}
-            href={l.href}
-            aria-current={i === 0 ? "page" : undefined}
-            className={`rounded-[9px] px-3 py-[10px] text-[14px]/[19px] font-semibold ${i === 0 ? "bg-rose" : "hover:bg-page"}`}
-          >
-            {l.nom}
-          </Link>
+    <CadreEspace titre="Espace étudiant" menu={MENU_ETUDIANT} actif="Vue d’ensemble">
+      <section className="flex flex-col gap-[9px] rounded-[18px] bg-rose p-[18px]">
+        <Etiquette ton="sable" taille="px-[10px] py-[5px]">TON ESPACE ÉTUDIANT</Etiquette>
+        <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Bonjour, {prenom} !</h1>
+        <p className="text-[15px]/[20px] text-doux lg:text-[17px]/[23px]">
+          Voici tes cours en ce moment et tes dernières conversations.
+        </p>
+      </section>
+
+      <ul className="grid gap-2 lg:grid-cols-3">
+        {indicateurs.map((i) => (
+          <li key={i.nom} className="flex items-center gap-2 rounded-[12px] border border-ligne bg-white p-3">
+            <span className="text-[21px]/[28px] font-bold">{i.n}</span>
+            <span className="text-[13px]/[18px] font-semibold text-doux">{i.nom}</span>
+          </li>
         ))}
-      </nav>
+      </ul>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-[14px]">
-        <section className="flex flex-col gap-[9px] rounded-[18px] bg-rose p-[18px]">
-          <Etiquette ton="sable" taille="px-[10px] py-[5px]">TON ESPACE ÉTUDIANT</Etiquette>
-          <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Bonjour, {prenom} !</h1>
-          <p className="text-[15px]/[20px] text-doux lg:text-[17px]/[23px]">
-            Retrouve tes séances, tes échanges et tes factures au même endroit.
-          </p>
-        </section>
-
-        <nav aria-label="Accès rapides" className="flex gap-[6px] lg:hidden">
-          {RACCOURCIS.map((r) => (
-            <Link key={r.nom} href={r.href} className={classesEtiquette("contour", "px-[10px] py-[5px]")}>
-              {r.nom}
-            </Link>
-          ))}
-        </nav>
-
-        <ul className="grid gap-2 lg:grid-cols-3">
-          {indicateurs.map((i) => (
-            <li key={i.nom} className="flex items-center gap-2 rounded-[12px] border border-ligne bg-white p-3">
-              <span className="text-[21px]/[28px] font-bold">{i.n}</span>
-              <span className="text-[13px]/[18px] font-semibold text-doux">{i.nom}</span>
+      <section id="cours" className={CARTE}>
+        <h2 className={TITRE_CARTE}>Mes cours en ce moment</h2>
+        <ul className="flex flex-col">
+          {COURS_ETUDIANT.map((c) => (
+            <li key={c.nom} className="flex flex-col gap-3 border-t border-ligne py-[14px] first:border-t-0 first:pt-1 last:pb-0 lg:flex-row lg:items-center">
+              <div className="flex flex-1 items-center gap-3">
+                <Avatar nom={c.mentor} photo={c.photo} taille={52} />
+                <div className="flex flex-col gap-[2px]">
+                  <p className="text-[16px]/[22px] font-bold">{c.nom}</p>
+                  <p className="text-[14px]/[19px] text-doux">{`avec ${c.mentor}`}</p>
+                  <p className="text-[13px]/[18px] font-semibold text-doux">{`Prochaine séance : ${c.quand}`}</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <Etiquette ton={c.statut === "Confirmée" ? "rose" : "sable"}>{c.statut}</Etiquette>
+                <Bouton href={c.lien} style="carre" className="px-[15px] py-[11px]">
+                  {"Voir  →"}
+                </Bouton>
+              </div>
             </li>
           ))}
         </ul>
+      </section>
 
-        <div className="grid gap-3 lg:grid-cols-2">
-          <section id="seances" className={CARTE}>
-            <h2 className="text-[20px]/[27px] font-bold">Prochaine séance</h2>
-            <div className="flex items-center gap-[10px]">
-              <Portrait src={seance.mentor.photo} nom={seance.mentor.nom} taille={43} />
-              <div className="flex flex-1 flex-col gap-[2px]">
-                <p className="text-[16px]/[22px] font-bold">
-                  {seance.titre} avec {seance.mentor.prenom}
-                </p>
-                <p className="text-[13px]/[18px] font-medium text-doux">
-                  {dateMoyenne(seance.date)} · {seance.debut}–{seance.fin}
-                </p>
-              </div>
-            </div>
-            <Etiquette taille="px-[10px] py-[5px]">{seance.statut}</Etiquette>
-            <Bouton href={`/reservation?mentor=${seance.mentor.slug}`} className={LARGE}>
-              {"Voir ma séance  →"}
-            </Bouton>
-          </section>
-          <section className={CARTE}>
-            <h2 className="text-[20px]/[27px] font-bold">Messages</h2>
-            <p className="text-[15px]/[20px] font-bold">{conversation.mentor.nom}</p>
-            <p className="text-[14px]/[19px] text-doux">{conversation.messages[0].texte}</p>
-            <Bouton href="/messages" style="carre" className={LARGE}>
-              {"Ouvrir les messages  →"}
-            </Bouton>
-          </section>
-        </div>
+      <section id="messages" className={CARTE}>
+        <h2 className={TITRE_CARTE}>Mes conversations</h2>
+        <ul className="flex flex-col">
+          {FILS_ETUDIANT.map((f) => {
+            const dernier = f.messages[f.messages.length - 1];
+            return (
+              <li key={f.id}>
+                <Link href="/espace-etudiant/messages" className="-mx-2 flex items-center gap-3 rounded-[12px] px-2 py-[10px] hover:bg-page">
+                  <Avatar nom={f.nom} photo={f.photo} enLigne={f.enLigne} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                    <span className="text-[15px]/[20px] font-bold">{f.nom}</span>
+                    <span className={`truncate text-[14px]/[19px] ${f.nonLus ? "font-semibold" : "text-doux"}`}>
+                      {`${dernier.moi ? "Toi : " : ""}${dernier.texte}`}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <span className="text-[12px]/[16px] text-doux">{f.heure}</span>
+                    {f.nonLus ? <Pastille>{f.nonLus}</Pastille> : null}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <Bouton href="/espace-etudiant/messages" className="self-start px-[15px] py-[11px] max-lg:self-stretch max-lg:justify-center">
+          {"Ouvrir les messages  →"}
+        </Bouton>
+      </section>
 
-        <section id="factures" className={CARTE}>
-          <h2 className="text-[20px]/[27px] font-bold">Facturation</h2>
-          <div className="flex flex-col gap-[11px] lg:flex-row lg:items-center">
-            <div className="flex flex-1 flex-col gap-[2px]">
-              <p className="text-[15px]/[20px] font-semibold">
-                {facture.numero} · {facture.objet}
-              </p>
-              <p className="text-[13px]/[18px] font-medium text-doux">
-                {facture.montant} DH · {facture.statut}
-              </p>
-            </div>
-            <ActionAVenir style="carre" className="px-[15px] py-[11px] max-lg:justify-center" message="Bientôt disponible.">
-              Télécharger la facture
-            </ActionAVenir>
+      <section id="factures" className={CARTE}>
+        <h2 className={TITRE_CARTE}>Facturation</h2>
+        <div className="flex items-center justify-between gap-3 rounded-[12px] bg-sable p-[14px]">
+          <div className="flex flex-col gap-[2px]">
+            <p className="text-[15px]/[20px] font-semibold">LIS-2027-002 · Algorithmique et Python</p>
+            <p className="text-[13px]/[18px] font-medium text-brique">100 DH · Non payée</p>
           </div>
-        </section>
-      </div>
-    </div>
+          <Bouton href="/reservation?mentor=amina-ilunga" className="px-5 py-[11px]">Payer</Bouton>
+        </div>
+        <div className="flex flex-col gap-[11px] lg:flex-row lg:items-center">
+          <div className="flex flex-1 flex-col gap-[2px]">
+            <p className="text-[15px]/[20px] font-semibold">
+              {facture.numero} · {facture.objet}
+            </p>
+            <p className="text-[13px]/[18px] font-medium text-doux">
+              {facture.montant} DH · {facture.statut}
+            </p>
+          </div>
+          <ActionAVenir style="carre" className="px-[15px] py-[11px] max-lg:justify-center" message="Bientôt disponible.">
+            Télécharger la facture
+          </ActionAVenir>
+        </div>
+      </section>
+    </CadreEspace>
   );
 }

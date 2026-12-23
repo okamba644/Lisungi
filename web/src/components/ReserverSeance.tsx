@@ -13,7 +13,7 @@ export function ReserverSeance({ mentor: m }: { mentor: Mentor }) {
   const suite = `/reservation?${new URLSearchParams({ mentor: m.slug, date: m.creneaux[jour].date, heure })}`;
 
   return (
-    <section aria-label="Réserver une séance" className="flex flex-col gap-[14px] rounded-[18px] border border-ligne bg-white p-[18px] lg:w-[420px] lg:shrink lg:p-6">
+    <section id="reserver" aria-label="Réserver une séance" className="scroll-mt-4 flex flex-col gap-[14px] rounded-[18px] border border-ligne bg-white p-[18px] lg:w-[420px] lg:shrink lg:p-6">
       <Etiquette ton="sable">COURS PARTICULIER</Etiquette>
       <h2 className="titre text-[25px]/[34px] lg:text-[29px]/[39px]">Réserver une séance</h2>
       <p className="titre text-[23px]/[31px]">{m.tarif} DH / heure</p>

@@ -2,23 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Avatar } from "./Espace";
 import { Bouton } from "./ui";
 
-const CHAMP = "h-[47px] w-full rounded-[10px] border border-ligne bg-page px-[14px] text-[15px]/[20px] font-medium placeholder:font-normal placeholder:text-doux";
+export const CHAMP = "h-[47px] w-full rounded-[10px] border border-ligne bg-page px-[14px] text-[15px]/[20px] font-medium placeholder:font-normal placeholder:text-doux";
 
-function Champ({ nom, type = "text", exemple, aide }: { nom: string; type?: string; exemple?: string; aide?: string }) {
+export const PAYS = ["Congo-Brazzaville", "Gabon", "RDC", "Cameroun", "Côte d’Ivoire", "Sénégal", "Mali", "Guinée", "Autre pays"];
+export const ANNEES = ["2026", "2025", "2024", "2023", "2022", "2021", "2020", "2019", "Avant 2019"];
+
+export function Champ({ nom, type = "text", exemple, aide, valeur, requis, min, cle }: { nom: string; cle?: string; type?: string; exemple?: string; aide?: string; valeur?: string; requis?: boolean; min?: number }) {
   return (
     <label className="flex flex-col gap-[6px]">
       <span className="text-[14px]/[19px] font-semibold">{nom}</span>
-      <input type={type} placeholder={exemple} className={CHAMP} />
+      <input name={cle} type={type} placeholder={exemple} defaultValue={valeur} required={requis} minLength={min} className={CHAMP} />
       {aide && <span className="text-[13px]/[18px] text-doux">{aide}</span>}
     </label>
   );
 }
 
-function Liste({ nom, options }: { nom: string; options: string[] }) {
+export function Liste({ nom, options }: { nom: string; options: string[] }) {
   return (
     <label className="flex flex-col gap-[6px]">
       <span className="text-[14px]/[19px] font-semibold">{nom}</span>
@@ -31,25 +35,41 @@ function Liste({ nom, options }: { nom: string; options: string[] }) {
   );
 }
 
-/** Cadre commun aux deux formulaires : onglets, titre, et la photo de l’accueil sur ordinateur. */
-function Cadre({ page, titre, intro, children }: { page: "connexion" | "inscription"; titre: string; intro: string; children: ReactNode }) {
-  const onglet = (p: typeof page, nom: string) => (
+type Role = "etudiant" | "mentor";
+
+/** Cadre commun : se connecter ou créer un compte. Le choix étudiant ou mentor se fait seulement à la création du compte. */
+function Cadre({ page, role = "etudiant", titre, intro, children }: { page?: "connexion" | "inscription"; role?: Role; titre: string; intro: string; children: ReactNode }) {
+  const onglet = (p: "connexion" | "inscription", nom: string) => (
     <Link href={`/${p}`} aria-current={p === page ? "page" : undefined} className={`flex-1 rounded-full px-5 py-[10px] text-center whitespace-nowrap text-[14px]/[19px] font-semibold ${p === page ? "bg-white" : "text-doux hover:text-prune"}`}>
       {nom}
+    </Link>
+  );
+  const choix = (r: Role, nom: string, texte: string) => (
+    <Link href={r === "mentor" ? "/inscription/mentor" : "/inscription"} aria-current={r === role ? "true" : undefined} className={`flex flex-col gap-[2px] rounded-[14px] border p-[14px] ${r === role ? "border-corail bg-rose" : "border-ligne bg-white hover:bg-page"}`}>
+      <span className="text-[17px]/[23px] font-bold">{nom}</span>
+      <span className="text-[13px]/[18px] text-doux">{texte}</span>
     </Link>
   );
   return (
     <div className="contenu py-[22px] lg:py-[45px]">
       <div className="mx-auto flex max-w-[1100px] flex-col overflow-hidden rounded-[24px] bg-white lg:flex-row lg:rounded-[32px]">
         <div className="flex flex-1 flex-col gap-[18px] px-5 py-6 lg:px-11 lg:py-10">
-          <div className="flex rounded-full bg-rose p-1 lg:self-start">
-            {onglet("connexion", "Se connecter")}
-            {onglet("inscription", "Créer un compte")}
-          </div>
+          {page && (
+            <div className="flex rounded-full bg-rose p-1 lg:self-start">
+              {onglet("connexion", "Se connecter")}
+              {onglet("inscription", "Créer un compte")}
+            </div>
+          )}
           <div className="flex flex-col gap-2">
             <h1 className="titre text-[36px]/[38px] lg:text-[48px]/[50px]">{titre}</h1>
             <p className="text-[15px]/[21px] text-doux">{intro}</p>
           </div>
+          {page === "inscription" && (
+            <nav aria-label="Je suis" className="grid grid-cols-2 gap-3">
+              {choix("etudiant", "Étudiant", "Je cherche un mentor")}
+              {choix("mentor", "Mentor", "J’aide les étudiants")}
+            </nav>
+          )}
           {children}
         </div>
         <div className="relative hidden lg:block lg:w-[420px] lg:shrink-0">
@@ -60,9 +80,48 @@ function Cadre({ page, titre, intro, children }: { page: "connexion" | "inscript
   );
 }
 
-export function Connexion({ mentor }: { mentor?: { nom: string; photo: string } }) {
+/* À la mise en service : ajouter le logo officiel fourni par Google, exigé sur ce bouton. */
+function AvecGoogle({ lien }: { lien: string }) {
   return (
-    <Cadre page="connexion" titre="Content de te revoir." intro="Connecte-toi pour retrouver tes séances et tes messages.">
+    <>
+      <Bouton href={lien} style="contour" className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
+        Continuer avec Google
+      </Bouton>
+      <p className="flex items-center gap-3 text-[14px]/[19px] text-doux">
+        <span className="h-px flex-1 bg-ligne" />
+        ou avec ton e-mail
+        <span className="h-px flex-1 bg-ligne" />
+      </p>
+    </>
+  );
+}
+
+function MotDePasse({ nom, valeur, changer, aide, erreur }: { nom: string; valeur: string; changer: (v: string) => void; aide?: string; erreur?: string }) {
+  return (
+    <label className="flex flex-col gap-[6px]">
+      <span className="text-[14px]/[19px] font-semibold">{nom}</span>
+      <input type="password" required minLength={8} autoComplete="new-password" placeholder="••••••••" value={valeur} onChange={(e) => changer(e.target.value)} aria-invalid={!!erreur} className={`${CHAMP} ${erreur ? "border-corail" : ""}`} />
+      {(erreur || aide) && <span className={`text-[13px]/[18px] ${erreur ? "font-semibold text-brique" : "text-doux"}`}>{erreur || aide}</span>}
+    </label>
+  );
+}
+
+function MotDePasseOublie() {
+  return (
+    <Link href="/contact" className="self-start text-[14px]/[19px] font-semibold text-brique underline underline-offset-2">
+      Mot de passe oublié ?
+    </Link>
+  );
+}
+
+/** Le temps des maquettes, l’adresse saisie donne le rôle (mentor@…, admin@…). En service, c’est le serveur qui le renvoie. */
+const espaceSelonRole = (email: string) => (/^admin/i.test(email) ? "/admin" : /^mentor/i.test(email) ? "/espace-mentor" : "/tableau-de-bord");
+
+/** Une seule connexion pour tous : chacun est dirigé vers son espace selon son rôle. */
+export function Connexion({ mentor }: { mentor?: { nom: string; photo: string } }) {
+  const router = useRouter();
+  return (
+    <Cadre page="connexion" titre="Content de te revoir." intro="Étudiant ou mentor, connecte-toi ici : tu arrives directement dans ton espace.">
       {mentor && (
         <p className="flex items-center gap-3 rounded-[14px] bg-sable p-3 text-[15px]/[21px]">
           <Avatar nom={mentor.nom} photo={mentor.photo} />
@@ -71,12 +130,18 @@ export function Connexion({ mentor }: { mentor?: { nom: string; photo: string } 
           </span>
         </p>
       )}
-      <form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}>
-        <Champ nom="Adresse e-mail" type="email" exemple="toi@exemple.com" />
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const email = String(new FormData(e.currentTarget).get("email") ?? "");
+          router.push(mentor ? "/espace-etudiant/messages" : espaceSelonRole(email));
+        }}
+      >
+        <AvecGoogle lien={mentor ? "/espace-etudiant/messages" : "/tableau-de-bord"} />
+        <Champ nom="Adresse e-mail" cle="email" type="email" exemple="toi@exemple.com" />
         <Champ nom="Mot de passe" type="password" exemple="••••••••" />
-        <Link href="/connexion" className="self-start text-[14px]/[19px] font-semibold text-brique underline underline-offset-2">
-          Mot de passe oublié ?
-        </Link>
+        <MotDePasseOublie />
         <Bouton type="submit" className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
           Se connecter
         </Bouton>
@@ -85,39 +150,90 @@ export function Connexion({ mentor }: { mentor?: { nom: string; photo: string } 
   );
 }
 
-const ROLES = [
-  { id: "etudiant", nom: "Étudiant", texte: "Je cherche un mentor" },
-  { id: "mentor", nom: "Mentor", texte: "Je veux aider d’autres étudiants" },
-] as const;
+/** Titre de l’étape d’inscription. */
+function Etape({ n }: { n: 1 | 2 }) {
+  return <p className="text-[14px]/[19px] font-bold text-brique">{`Étape ${n} sur 2`}</p>;
+}
 
-export function Inscription({ roleInitial = "etudiant" }: { roleInitial?: "etudiant" | "mentor" }) {
-  const [role, setRole] = useState<"etudiant" | "mentor">(roleInitial);
+/** Étape 1 : Google, ou e-mail et mot de passe. L’étape 2 dépend du rôle. */
+export function Inscription({ role = "etudiant" }: { role?: Role }) {
+  const router = useRouter();
+  const [mdp, setMdp] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const suite = role === "mentor" ? "/inscription/mentor/dossier" : "/inscription/profil";
   return (
-    <Cadre page="inscription" titre="Embarque avec nous." intro="Crée ton compte en une minute.">
-      <form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}>
-        <fieldset>
-          <legend className="pb-[6px] text-[14px]/[19px] font-semibold">Je suis</legend>
-          <div className="grid grid-cols-2 gap-3">
-            {ROLES.map((r) => (
-              <label key={r.id} className={`flex cursor-pointer flex-col gap-[2px] rounded-[14px] border p-[14px] has-focus-visible:outline-2 has-focus-visible:outline-corail ${role === r.id ? "border-corail bg-rose" : "border-ligne bg-white"}`}>
-                <input type="radio" name="role" className="sr-only" checked={role === r.id} onChange={() => setRole(r.id)} />
-                <span className="text-[17px]/[23px] font-bold">{r.nom}</span>
-                <span className="text-[13px]/[18px] text-doux">{r.texte}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+    <Cadre
+      page="inscription"
+      role={role}
+      titre={role === "mentor" ? "Deviens mentor." : "Embarque avec nous."}
+      intro={role === "mentor" ? "Crée ton compte, puis envoie ton dossier. L’équipe Lisungi le vérifie avant d’ouvrir ton espace." : "Crée ton compte pour écrire à un mentor et réserver tes séances."}
+    >
+      <Etape n={1} />
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (mdp === confirmation) router.push(suite);
+        }}
+      >
+        <AvecGoogle lien={`${suite}?via=google`} />
+        <Champ nom="Adresse e-mail" type="email" exemple="toi@exemple.com" requis />
+        <MotDePasse nom="Mot de passe" valeur={mdp} changer={setMdp} aide="8 caractères minimum" />
+        <MotDePasse nom="Confirme le mot de passe" valeur={confirmation} changer={setConfirmation} erreur={confirmation !== "" && confirmation !== mdp ? "Les deux mots de passe sont différents." : undefined} />
+        <Bouton type="submit" className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
+          Continuer
+        </Bouton>
+      </form>
+    </Cadre>
+  );
+}
+
+/** Case obligatoire à la fin de chaque inscription. */
+export function AccepterPolitique() {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 text-[14px]/[21px]">
+      <input type="checkbox" required className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-corail" />
+      <span>
+        J’accepte la{" "}
+        <Link href="/confidentialite" className="font-semibold text-brique underline underline-offset-2">
+          politique de confidentialité
+        </Link>{" "}
+        et les{" "}
+        <Link href="/confidentialite#conditions" className="font-semibold text-brique underline underline-offset-2">
+          conditions d’utilisation
+        </Link>
+        .
+      </span>
+    </label>
+  );
+}
+
+/** Étape 2, la même par e-mail ou par Google. Google donne déjà le nom, le prénom et l’e-mail. */
+export function CompleterProfil() {
+  const router = useRouter();
+  const google = useSearchParams().get("via") === "google";
+  return (
+    <Cadre titre="Parle-nous de toi." intro="Encore quelques informations et ton compte est prêt.">
+      <Etape n={2} />
+      {google && (
+        <p className="rounded-[14px] bg-sable p-[14px] text-[15px]/[21px]">{"Tu continues avec Google : naomie@exemple.com. Vérifie ton nom et complète le reste."}</p>
+      )}
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          router.push("/tableau-de-bord");
+        }}
+      >
         <div className="grid gap-4 lg:grid-cols-2">
-          <Champ nom="Prénom" exemple="Naomie" />
-          <Champ nom="Nom" exemple="Ton nom" />
-          <Liste nom="Pays d’origine" options={["Congo-Brazzaville", "Gabon", "RDC", "Sénégal", "Autre pays"]} />
+          <Champ nom="Prénom" exemple="Ton prénom" valeur={google ? "Naomie" : undefined} requis />
+          <Champ nom="Nom" exemple="Ton nom" valeur={google ? "Mavoungou" : undefined} requis />
+          <Liste nom="Nationalité" options={PAYS} />
+          <Liste nom="Au Maroc depuis" options={ANNEES} />
+          <Champ nom="Filière" exemple="Informatique" requis />
           <Liste nom="Ville au Maroc" options={["Rabat", "Casablanca", "Fès", "Marrakech", "Autre ville"]} />
         </div>
-        <Champ nom="Adresse e-mail" type="email" exemple="toi@exemple.com" />
-        <Champ nom="Mot de passe" type="password" exemple="••••••••" aide="8 caractères minimum" />
-        {role === "mentor" && (
-          <p className="rounded-[14px] bg-sable p-3 text-[14px]/[20px]">Ton profil sera vérifié par l’équipe Lisungi avant d’apparaître dans l’annuaire.</p>
-        )}
+        <AccepterPolitique />
         <Bouton type="submit" className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
           Créer mon compte
         </Bouton>

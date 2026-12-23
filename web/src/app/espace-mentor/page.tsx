@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Avatar, CARTE, CadreEspace, MENU_MENTOR, Pastille, TITRE_CARTE } from "@/components/Espace";
 import { Bouton, Etiquette, classesEtiquette } from "@/components/ui";
-import { DEMANDES, FILS_MENTOR } from "@/lib/demo-espaces";
+import { DEMANDES, FILS_MENTOR, OFFRES_MENTOR } from "@/lib/demo-espaces";
 
 export const metadata: Metadata = { title: "Espace mentor" };
 
@@ -22,6 +22,7 @@ export default function Page() {
         <Etiquette ton="sable" taille="px-[10px] py-[5px]">TON ESPACE MENTOR</Etiquette>
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Bonjour, Grâce Caleb !</h1>
         <p className="text-[15px]/[20px] text-doux lg:text-[17px]/[23px]">Deux étudiants attendent ta réponse.</p>
+        <Bouton href="/espace-mentor/proposer" className="mt-1 justify-center px-5 py-[13px] text-[15px]/[19px]! lg:self-start">Créer une offre</Bouton>
       </section>
 
       <ul className="grid gap-2 lg:grid-cols-3">
@@ -91,6 +92,26 @@ export default function Page() {
           <Bouton className="mt-auto self-start px-[15px] py-[11px]">{"Voir la séance  →"}</Bouton>
         </section>
       </div>
+
+      <section id="offres" className={CARTE}>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className={TITRE_CARTE}>Mes offres</h2>
+          <Bouton href="/espace-mentor/proposer" style="carre" className="px-[15px] py-[11px]">Créer</Bouton>
+        </div>
+        <ul className="flex flex-col">
+          {OFFRES_MENTOR.map((o) => (
+            <li key={o.nom} className="flex items-center justify-between gap-3 border-t border-ligne py-3 first:border-t-0 last:pb-0">
+              <span className="flex flex-col gap-[2px]">
+                <span className="text-[16px]/[22px] font-bold">{o.nom}</span>
+                <span className="text-[13px]/[18px] font-medium text-doux">
+                  {`${o.detail} · ${o.inscrits} ${o.inscrits > 1 ? "inscrits" : "inscrit"}`}
+                </span>
+              </span>
+              <span className="shrink-0 text-[15px]/[20px] font-bold">{`${o.prix} DH / h`}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section id="creneaux" className={CARTE}>
         <div className="flex items-center justify-between gap-3">

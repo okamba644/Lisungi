@@ -46,7 +46,7 @@ export function Recapitulatif({ mentor: m, date, heure }: { mentor: Mentor; date
           </p>
           <p className="text-[14px]/[19px] text-doux">Séance en ligne · 1 heure</p>
         </section>
-        <section className="flex flex-col gap-[11px] rounded-[16px] border border-ligne bg-white p-[17px] lg:w-[420px] lg:shrink-0">
+        <section id="paiement" className="flex scroll-mt-4 flex-col gap-[11px] rounded-[16px] border border-ligne bg-white p-[17px] lg:w-[420px] lg:shrink-0">
           <h2 className="text-[21px]/[28px] font-bold">Paiement et facture</h2>
           <p className="flex justify-between gap-1 text-[14px]/[19px]">
             <span className="font-medium text-doux">Tarif du mentor · 1 h</span>

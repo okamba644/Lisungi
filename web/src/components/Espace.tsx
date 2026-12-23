@@ -6,7 +6,7 @@ export type LienEspace = { href: string; nom: string; compte?: number };
 
 export const MENU_ETUDIANT: LienEspace[] = [
   { href: "/tableau-de-bord", nom: "Vue d’ensemble" },
-  { href: "/tableau-de-bord#seances", nom: "Mes séances" },
+  { href: "/tableau-de-bord#cours", nom: "Mes cours" },
   { href: "/espace-etudiant/messages", nom: "Messages", compte: 2 },
   { href: "/tableau-de-bord#factures", nom: "Mes factures" },
   { href: "/loisirs", nom: "Loisirs" },
@@ -17,11 +17,12 @@ export const MENU_MENTOR: LienEspace[] = [
   { href: "/espace-mentor/messages", nom: "Messages", compte: 2 },
   { href: "/espace-mentor#seances", nom: "Mes séances" },
   { href: "/espace-mentor#creneaux", nom: "Mes créneaux" },
+  { href: "/espace-mentor#offres", nom: "Mes offres" },
   { href: "/mentors/grace-caleb-okamba", nom: "Mon profil public" },
 ];
 export const MENU_ADMIN: LienEspace[] = [
   { href: "/admin", nom: "Résumé" },
-  { href: "/admin#mentors", nom: "Mentors", compte: 2 },
+  { href: "/admin/mentors", nom: "Mentors", compte: 2 },
   { href: "/admin#etudiants", nom: "Étudiants" },
   { href: "/admin#seances", nom: "Séances" },
   { href: "/admin#paiements", nom: "Paiements" },
