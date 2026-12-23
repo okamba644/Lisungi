@@ -6,7 +6,7 @@ import { Bouton, Etiquette, Portrait } from "./ui";
 export function CarteMentor({ mentor: m }: { mentor: Mentor }) {
   const prochain = m.creneaux[0];
   return (
-    <article className="flex flex-col gap-[13px] rounded-[18px] border border-ligne bg-white p-4 lg:p-[19px]">
+    <article className="flex flex-col gap-[13px] rounded-[18px] border border-ligne bg-white p-4 transition duration-300 hover:border-saumon hover:shadow-[0_16px_32px_-18px_rgb(59_18_53/0.35)] motion-safe:hover:-translate-y-1 lg:p-[19px]">
       <div className="flex items-center gap-3">
         <Portrait src={m.photo} nom={m.nom} taille={52} />
         <div className="flex flex-1 flex-col gap-[2px]">

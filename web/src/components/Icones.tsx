@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /** Icônes exportées des maquettes. Elles prennent la couleur du texte (currentColor). */
 const TRACES = {
   fleche: { t: 16, d: "M2.667 8H12.667M8.667 12L12.667 8L8.667 4" },
@@ -47,7 +49,9 @@ export function Trajet({ large, avance = 0.5, className = "" }: { large: number;
       {points.map((x) => (
         <rect key={x} x={x - 2} y="18.5" width="4" height="3" rx="1.5" fill="currentColor" />
       ))}
-      <path d={AVION} transform={`translate(${milieu - 120} 0)`} fill="currentColor" />
+      <g className="avion" style={{ "--depart-avion": `${22 - milieu}px` } as CSSProperties}>
+        <path d={AVION} transform={`translate(${milieu - 120} 0)`} fill="currentColor" />
+      </g>
     </svg>
   );
 }

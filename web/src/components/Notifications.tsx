@@ -26,7 +26,7 @@ export function Notifications({ depart }: { depart: Avis[] }) {
         onClick={() => setOuvert(!ouvert)}
         className={`relative flex size-[41px] items-center justify-center rounded-full border bg-white transition-colors hover:border-corail ${ouvert ? "border-corail" : "border-ligne"}`}
       >
-        <Icone nom="cloche" />
+        <Icone nom="cloche" className={nouveaux ? "sonner" : ""} />
         {nouveaux > 0 && (
           <span className="absolute -top-[5px] -right-[5px]">
             <Pastille>{nouveaux}</Pastille>
@@ -34,7 +34,7 @@ export function Notifications({ depart }: { depart: Avis[] }) {
         )}
       </button>
       {ouvert && (
-        <div className="absolute top-[calc(100%+10px)] right-0 z-20 flex w-full max-w-[380px] flex-col rounded-[18px] border border-ligne bg-white p-2 shadow-[0_18px_40px_-12px_rgb(59_18_53/0.28)] lg:w-[380px]">
+        <div className="ouvrir absolute top-[calc(100%+10px)] right-0 z-20 flex w-full max-w-[380px] flex-col rounded-[18px] border border-ligne bg-white p-2 shadow-[0_18px_40px_-12px_rgb(59_18_53/0.28)] lg:w-[380px]">
           <div className="flex items-center justify-between gap-3 px-3 pt-2 pb-[10px]">
             <h2 className="text-[18px]/[24px] font-bold">Notifications</h2>
             {nouveaux > 0 && (

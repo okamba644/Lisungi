@@ -64,3 +64,74 @@
   background-size: 3px 100%;
   background-repeat: no-repeat;
 }
+
+/* ---------- Mouvement ----------
+   Tout est coupé si la personne a demandé moins d’animations dans son appareil. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  @keyframes entree {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @keyframes ouvrir {
+    from {
+      opacity: 0;
+      transform: scale(0.94) translateY(-6px);
+    }
+  }
+  @keyframes sonner {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(16deg); }
+    40% { transform: rotate(-13deg); }
+    60% { transform: rotate(8deg); }
+    80% { transform: rotate(-4deg); }
+  }
+  @keyframes ecrire {
+    0%, 60%, 100% { transform: none; }
+    30% { transform: translateY(-4px); }
+  }
+  @keyframes pousser {
+    from { transform: scaleY(0); }
+  }
+  @keyframes voler {
+    from { transform: translateX(var(--depart-avion)); }
+  }
+
+  /* Arrivée sur une page : le contenu monte, bloc après bloc */
+  .entree {
+    animation: entree 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--rang, 0) * 80ms);
+  }
+  .ouvrir {
+    transform-origin: top right;
+    animation: ouvrir 0.18s ease-out;
+  }
+  .sonner {
+    transform-origin: 50% 10%;
+    animation: sonner 0.8s 0.9s ease-in-out;
+  }
+  .ecrire {
+    animation: ecrire 1.2s infinite ease-in-out;
+  }
+  .pousser {
+    transform-origin: bottom;
+    animation: pousser 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--rang, 0) * 60ms);
+  }
+
+  /* L’avion du billet avance pendant qu’on descend vers le pied de page */
+  @supports (animation-timeline: view()) {
+    .billet {
+      view-timeline: --billet block;
+    }
+    .avion {
+      animation: voler linear both;
+      animation-timeline: --billet;
+      animation-range: entry 10% entry 100%;
+    }
+  }
+}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Avatar, CARTE, CadreEspace, MENU_ADMIN, TITRE_CARTE } from "@/components/Espace";
+import type { CSSProperties } from "react";
+import { CARTE, CadreEspace, MENU_ADMIN, TITRE_CARTE } from "@/components/Espace";
+import { MentorsAValider } from "@/components/MentorsAValider";
 import { Bouton, Etiquette } from "@/components/ui";
 import { ADMIN as A } from "@/lib/demo-espaces";
 
@@ -16,7 +18,7 @@ export default function Page() {
         <Bouton href="/admin/mentors" className="mt-1 justify-center px-5 py-[13px] text-[15px]/[19px]! lg:self-start">Voir les dossiers</Bouton>
       </section>
 
-      <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <ul id="etudiants" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {A.indicateurs.map((i) => (
           <li key={i.nom} className="flex flex-col gap-1 rounded-[14px] border border-ligne bg-white p-[14px]">
             <span className="text-[13px]/[18px] font-semibold text-doux">{i.nom}</span>
@@ -33,7 +35,7 @@ export default function Page() {
             {A.semaines.map((s, i) => (
               <li key={s.nom} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                 <span className="text-[13px]/[18px] font-bold">{s.n}</span>
-                <span className={`w-full max-w-[44px] rounded-t-[6px] ${i === A.semaines.length - 1 ? "bg-corail" : "bg-saumon"}`} style={{ height: (s.n / max) * 145 }} />
+                <span className={`pousser w-full max-w-[44px] rounded-t-[6px] ${i === A.semaines.length - 1 ? "bg-corail" : "bg-saumon"}`} style={{ height: (s.n / max) * 145, "--rang": i } as CSSProperties} />
                 <span className="h-7 text-center text-[11px]/[14px] font-medium text-doux lg:h-[14px]">{s.nom}</span>
               </li>
             ))}
@@ -41,23 +43,7 @@ export default function Page() {
         </section>
         <section id="mentors" className={CARTE}>
           <h2 className={TITRE_CARTE}>Mentors à valider</h2>
-          <ul className="flex flex-col">
-            {A.aValider.map((m) => (
-              <li key={m.nom} className="flex flex-col gap-3 border-t border-ligne py-3 first:border-t-0 first:pt-0 last:pb-0">
-                <div className="flex items-center gap-[10px]">
-                  <Avatar nom={m.nom} taille={40} />
-                  <div className="flex flex-col gap-px">
-                    <p className="text-[15px]/[20px] font-bold">{m.nom}</p>
-                    <p className="text-[13px]/[18px] font-medium text-doux">{m.detail}</p>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <Bouton href="/admin/dossier" style="contour" className="px-4 py-2">Voir le dossier</Bouton>
-                  <Bouton className="px-4 py-2">Valider</Bouton>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <MentorsAValider mentors={A.aValider} />
         </section>
       </div>
 

@@ -58,7 +58,7 @@ export default async function PageMentor({ params }: Props) {
                 <Etiquette key={x}>{x}</Etiquette>
               ))}
             </div>
-            <Bouton href="/messages" style="contour" className="self-start px-4 py-[11px]">
+            <Bouton href={`/connexion?mentor=${m.slug}`} style="contour" className="self-start px-4 py-[11px]">
               <Icone nom="message" />
               Contacter {m.prenom}
             </Bouton>

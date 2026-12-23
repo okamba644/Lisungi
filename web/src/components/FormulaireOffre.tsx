@@ -2,7 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { CHAMP, Champ, Liste } from "./Acces";
-import { ActionAVenir } from "./ActionAVenir";
+import { useRouter } from "next/navigation";
+import { annoncer } from "./Annonce";
+import { Bouton } from "./ui";
 
 const FORMATS = [
   { nom: "En ligne", texte: "Par appel vidéo" },
@@ -47,13 +49,14 @@ export function Plusieurs({ nom, options, depart }: { nom: string; options: stri
 }
 
 export function FormulaireOffre() {
+  const router = useRouter();
   const [format, setFormat] = useState("Les deux");
   return (
-    <form onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-[14px]">
+    <form onSubmit={(e) => { e.preventDefault(); annoncer("Ton offre est prête."); router.push("/espace-mentor#offres"); }} className="flex flex-col gap-[14px]">
       <section className={BLOC}>
         <h2 className={TITRE}>Le cours</h2>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Champ nom="Intitulé du cours" valeur="Développement full-stack" />
+          <Champ nom="Intitulé du cours" valeur="Développement full-stack" requis />
           <Liste nom="Catégorie" options={["Cours", "Langue", "Instrument", "Autre loisir"]} />
         </div>
         <label className="flex flex-col gap-[6px]">
@@ -92,13 +95,13 @@ export function FormulaireOffre() {
           <Champ nom="De" type="time" valeur="18:00" />
           <Champ nom="À" type="time" valeur="20:30" />
           <Liste nom="Durée" options={["1 heure", "1 h 30", "2 heures"]} />
-          <Champ nom="Tarif par heure (DH)" type="number" valeur="150" />
+          <Champ nom="Tarif par heure (DH)" type="number" valeur="150" requis />
         </div>
       </section>
 
-      <ActionAVenir className="justify-center px-6 py-[15px] lg:self-start" message="La publication des offres arrive bientôt.">
+      <Bouton type="submit" className="justify-center px-6 py-[15px] lg:self-start">
         Publier mon offre
-      </ActionAVenir>
+      </Bouton>
     </form>
   );
 }

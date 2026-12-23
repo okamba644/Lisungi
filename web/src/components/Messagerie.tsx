@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Fil } from "@/lib/demo-espaces";
 import { Avatar, Pastille } from "./Espace";
 import { Icone } from "./Icones";
@@ -11,7 +11,15 @@ export function Messagerie({ fils: initiaux, listeDabord = false }: { fils: Fil[
   const [actif, setActif] = useState(initiaux[0].id);
   const [liste, setListe] = useState(listeDabord); // mobile : liste ou discussion
   const [texte, setTexte] = useState("");
+  const [recherche, setRecherche] = useState("");
+  const bas = useRef<HTMLDivElement>(null);
   const fil = fils.find((f) => f.id === actif)!;
+
+  const nombre = fil.messages.length;
+  useEffect(() => {
+    bas.current?.scrollTo({ top: bas.current.scrollHeight, behavior: "smooth" });
+  }, [actif, nombre]);
+  const visibles = fils.filter((f) => f.nom.toLowerCase().includes(recherche.trim().toLowerCase()));
 
   const ouvrir = (id: string) => {
     setActif(id);
@@ -33,10 +41,11 @@ export function Messagerie({ fils: initiaux, listeDabord = false }: { fils: Fil[
         <h1 className="titre text-[26px]/[32px]">Messages</h1>
         <label className="flex items-center gap-2 rounded-full bg-page px-[14px] py-[9px] text-doux">
           <Icone nom="recherche" className="size-4" />
-          <input aria-label="Chercher une conversation" placeholder="Chercher" className="h-[19px] w-full bg-transparent text-[14px]/[19px] text-prune outline-none placeholder:text-doux" />
+          <input value={recherche} onChange={(e) => setRecherche(e.target.value)} aria-label="Chercher une conversation" placeholder="Chercher" className="h-[19px] w-full bg-transparent text-[14px]/[19px] text-prune outline-none placeholder:text-doux" />
         </label>
         <ul className="-mx-[6px] flex flex-col gap-1 overflow-y-auto">
-          {fils.map((f) => {
+          {visibles.length === 0 && <li className="p-[10px] text-[14px]/[20px] text-doux">Personne à ce nom.</li>}
+          {visibles.map((f) => {
             const dernier = f.messages[f.messages.length - 1];
             return (
               <li key={f.id}>
@@ -80,10 +89,10 @@ export function Messagerie({ fils: initiaux, listeDabord = false }: { fils: Fil[
             </p>
           </div>
         </header>
-        <div className="flex flex-1 flex-col gap-[6px] overflow-y-auto bg-page px-4 py-4">
+        <div ref={bas} className="flex flex-1 flex-col gap-[6px] overflow-y-auto bg-page px-4 py-4">
           <p className="pb-2 text-center text-[12px]/[16px] font-semibold text-doux">{fil.jour}</p>
           {fil.messages.map((m, i) => (
-            <div key={i} className={`flex max-w-[82%] flex-col gap-[3px] pb-1 lg:max-w-[66%] ${m.moi ? "self-end items-end" : "items-start"}`}>
+            <div key={`${actif}-${i}`} className={`entree flex max-w-[82%] flex-col gap-[3px] pb-1 lg:max-w-[66%] ${m.moi ? "self-end items-end" : "items-start"}`}>
               <p className={`rounded-[18px] px-[14px] py-[10px] text-[15px]/[21px] break-words ${m.moi ? "rounded-br-[5px] bg-prune text-white" : "rounded-bl-[5px] border border-ligne bg-white"}`}>{m.texte}</p>
               <span className="px-1 text-[11px]/[15px] font-medium text-doux">
                 {m.heure}
@@ -94,7 +103,7 @@ export function Messagerie({ fils: initiaux, listeDabord = false }: { fils: Fil[
           {fil.ecrit && (
             <p className="flex w-fit items-center gap-[5px] rounded-[18px] rounded-bl-[5px] border border-ligne bg-white px-[14px] py-[13px]" aria-label={`${fil.nom} écrit`}>
               {[0, 1, 2].map((i) => (
-                <span key={i} className="size-[6px] rounded-full bg-doux motion-safe:animate-pulse" style={{ animationDelay: `${i * 180}ms` }} />
+                <span key={i} className="size-[6px] ecrire rounded-full bg-doux" style={{ animationDelay: `${i * 180}ms` }} />
               ))}
             </p>
           )}

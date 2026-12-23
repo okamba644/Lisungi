@@ -45,7 +45,7 @@ export function PiedDePage() {
   return (
     <footer className="bg-saumon">
       <div className="mx-auto w-full max-w-[1440px] px-4 py-7 lg:px-[72px] lg:py-[60px]">
-        <div className="flex flex-col overflow-hidden rounded-[24px] bg-white lg:flex-row lg:rounded-[32px]">
+        <div className="billet flex flex-col overflow-hidden rounded-[24px] bg-white lg:flex-row lg:rounded-[32px]">
           <div className="flex flex-1 flex-col gap-[22px] px-6 py-7 lg:gap-8 lg:px-11 lg:py-10">
             <div className="flex flex-col gap-1 text-[15px]/[18px] lg:flex-row lg:justify-between lg:gap-3">
               <span className="font-semibold">Carte d’embarquement Lisungi</span>

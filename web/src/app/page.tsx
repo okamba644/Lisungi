@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { Icone } from "@/components/Icones";
 import { Bouton } from "@/components/ui";
 
@@ -13,10 +14,10 @@ export default function Accueil() {
     <>
       <section className="contenu flex flex-col gap-[26px] py-[19px] lg:flex-row lg:items-center lg:gap-[52px] lg:py-[45px]">
         <div className="flex flex-col gap-[14px] lg:min-w-0 lg:flex-1 lg:gap-[21px]">
-          <h1 className="titre text-[56px]/[0.98] tracking-[-0.03em] lg:text-[min(98px,6.81vw)]/[0.98]">
+          <h1 className="entree titre text-[56px]/[0.98] tracking-[-0.03em] lg:text-[min(98px,6.81vw)]/[0.98]">
             Étudier loin. Avancer ensemble.
           </h1>
-          <p className="text-[16px]/[22px] text-doux lg:text-[18px]/[24px]">
+          <p style={{ "--rang": 1 } as CSSProperties} className="entree text-[16px]/[22px] text-doux lg:text-[18px]/[24px]">
             Tu arrives au Maroc pour tes études ? Trouve des étudiants expérimentés et des diplômés qui peuvent te
             conseiller ou t’aider dans tes cours.
           </p>
@@ -28,7 +29,7 @@ export default function Accueil() {
             <Icone nom="fleche" />
           </Bouton>
         </div>
-        <div className="relative h-[300px] overflow-hidden rounded-[24px] lg:h-[474px] lg:w-[46.3%] lg:max-w-[600px] lg:rounded-[32px]">
+        <div style={{ "--rang": 2 } as CSSProperties} className="entree relative h-[300px] overflow-hidden rounded-[24px] lg:h-[474px] lg:w-[46.3%] lg:max-w-[600px] lg:rounded-[32px]">
           <Image
             src="/images/accueil-etudiants.webp"
             alt="Trois étudiants travaillent ensemble autour d’un ordinateur"

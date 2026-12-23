@@ -107,7 +107,7 @@ export default async function PageTableauDeBord() {
               {facture.montant} DH · {facture.statut}
             </p>
           </div>
-          <ActionAVenir style="carre" className="px-[15px] py-[11px] max-lg:justify-center" message="Bientôt disponible.">
+          <ActionAVenir style="carre" className="px-[15px] py-[11px] max-lg:justify-center" message="La facture se téléchargera ici.">
             Télécharger la facture
           </ActionAVenir>
         </div>

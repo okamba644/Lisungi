@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import type { Compte } from "@/lib/demo-espaces";
 import { Champ, Liste } from "./Acces";
+import { annoncer } from "./Annonce";
 import { Avatar, TITRE_CARTE } from "./Espace";
 import { Icone } from "./Icones";
 import { Bouton } from "./ui";
@@ -38,18 +40,25 @@ function Interrupteur({ nom, texte }: { nom: string; texte: string }) {
 
 export function Reglages({ compte: c }: { compte: Compte }) {
   const [langue, setLangue] = useState("fr");
+  const [photo, setPhoto] = useState(c.photo);
+  const [suppression, setSuppression] = useState(false);
   return (
     <>
-      <section id="profil" className={CARTE}>
+      <form id="profil" onSubmit={(e) => { e.preventDefault(); annoncer("Profil mis à jour."); }} className={CARTE}>
         <h2 className={TITRE_CARTE}>Mon profil</h2>
         <div className="flex items-center gap-4">
-          <Avatar nom={c.prenom} photo={c.photo} taille={84} />
+          {photo?.startsWith("blob:") ? (
+            <Image src={photo} alt="Ta nouvelle photo" width={84} height={84} unoptimized className="size-[84px] rounded-full object-cover" />
+          ) : (
+            <Avatar nom={c.prenom} photo={photo} taille={84} />
+          )}
           <div className="flex flex-col items-start gap-2">
-            <Bouton style="contour" className="px-4 py-[10px]">
+            <label className="flex cursor-pointer items-center gap-[9px] rounded-full border border-ligne bg-white px-4 py-[10px] text-[14px]/[19px] font-semibold hover:bg-rose has-focus-visible:outline-2 has-focus-visible:outline-corail">
               <Icone nom="photo" />
               Changer la photo
-            </Bouton>
-            <button type="button" className="px-1 text-[14px]/[19px] font-semibold text-brique underline underline-offset-2">
+              <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPhoto(URL.createObjectURL(f)); }} />
+            </label>
+            <button type="button" onClick={() => setPhoto(undefined)} className="px-1 text-[14px]/[19px] font-semibold text-brique underline underline-offset-2">
               Retirer
             </button>
           </div>
@@ -60,8 +69,8 @@ export function Reglages({ compte: c }: { compte: Compte }) {
           <Champ nom="Adresse e-mail" type="email" valeur={c.email} />
           <Liste nom="Ville au Maroc" options={["Rabat", "Casablanca", "Fès", "Marrakech", "Autre ville"]} />
         </div>
-        <Bouton className="justify-center px-6 py-[13px] lg:self-start">Enregistrer</Bouton>
-      </section>
+        <Bouton type="submit" className="justify-center px-6 py-[13px] lg:self-start">Enregistrer</Bouton>
+      </form>
 
       <section id="langue" className={CARTE}>
         <h2 className={TITRE_CARTE}>Langue de l’application</h2>
@@ -85,14 +94,14 @@ export function Reglages({ compte: c }: { compte: Compte }) {
         ))}
       </section>
 
-      <section id="securite" className={CARTE}>
+      <form id="securite" onSubmit={(e) => { e.preventDefault(); e.currentTarget.reset(); annoncer("Mot de passe changé."); }} className={CARTE}>
         <h2 className={TITRE_CARTE}>Mot de passe</h2>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Champ nom="Mot de passe actuel" type="password" exemple="••••••••" />
-          <Champ nom="Nouveau mot de passe" type="password" exemple="••••••••" aide="8 caractères minimum" />
+          <Champ nom="Mot de passe actuel" type="password" exemple="••••••••" requis />
+          <Champ nom="Nouveau mot de passe" type="password" exemple="••••••••" aide="8 caractères minimum" requis min={8} />
         </div>
-        <Bouton style="contour" className="justify-center px-6 py-[13px] lg:self-start">Changer le mot de passe</Bouton>
-      </section>
+        <Bouton type="submit" style="contour" className="justify-center px-6 py-[13px] lg:self-start">Changer le mot de passe</Bouton>
+      </form>
 
       <section id="confidentialite" className={CARTE}>
         <h2 className={TITRE_CARTE}>Confidentialité</h2>
@@ -114,7 +123,14 @@ export function Reglages({ compte: c }: { compte: Compte }) {
               <span className="text-[15px]/[20px] font-semibold">Supprimer mon compte</span>
               <span className="text-[13px]/[18px] text-doux">Ton profil et tes messages seront effacés.</span>
             </span>
-            <Bouton style="contour" className="justify-center px-5 py-[11px] text-brique">Supprimer</Bouton>
+            {suppression ? (
+              <span className="flex gap-2">
+                <Bouton style="contour" onClick={() => setSuppression(false)} className="px-5 py-[11px]">Annuler</Bouton>
+                <Bouton onClick={() => { setSuppression(false); annoncer("La suppression sera possible avec le serveur."); }} className="px-5 py-[11px]">Oui, supprimer</Bouton>
+              </span>
+            ) : (
+              <Bouton style="contour" onClick={() => setSuppression(true)} className="justify-center px-5 py-[11px] text-brique">Supprimer</Bouton>
+            )}
           </li>
         </ul>
       </section>

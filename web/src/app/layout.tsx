@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { PiedDePage } from "@/components/PiedDePage";
+import { Annonces } from "@/components/Annonce";
 import { Navigation } from "@/components/Navigation";
 import "./globals.css";
 
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navigation />
         <main className="flex-1">{children}</main>
         <PiedDePage />
+        <Annonces />
       </body>
     </html>
   );

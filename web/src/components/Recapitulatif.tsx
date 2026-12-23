@@ -1,8 +1,9 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { dateLongue, heureSuivante } from "@/lib/format";
 import type { Mentor } from "@/lib/types";
+import { annoncer } from "./Annonce";
 import { Bouton, EnTetePage, Etiquette, Portrait } from "./ui";
 
 const LARGE = "px-[15px] py-[11px]";
@@ -17,6 +18,7 @@ export function RecapitulatifDepuisAdresse({ mentors }: { mentors: Mentor[] }) {
 }
 
 export function Recapitulatif({ mentor: m, date, heure }: { mentor: Mentor; date: string; heure: string }) {
+  const router = useRouter();
   return (
     <div className="contenu flex flex-col gap-[15px] py-[22px] lg:py-[29px]">
       <Bouton href={`/mentors/${m.slug}`} style="carre" className={`self-start ${LARGE}`}>
@@ -57,7 +59,7 @@ export function Recapitulatif({ mentor: m, date, heure }: { mentor: Mentor; date
             <span className="text-[19px]/[26px]">{m.tarif} DH</span>
           </p>
           {/* À relier au paiement en ligne quand le serveur sera prêt. */}
-          <Bouton href="/tableau-de-bord" className={`justify-center ${LARGE}`}>
+          <Bouton onClick={() => { annoncer("Séance réservée. Aucun paiement réel."); router.push("/tableau-de-bord"); }} className={`justify-center ${LARGE}`}>
             {"Confirmer et payer  →"}
           </Bouton>
           <p className="text-[13px]/[18px] text-doux">

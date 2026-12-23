@@ -57,7 +57,7 @@ export default async function PageActivite({ params }: Props) {
             <Info nom="Prochain créneau" valeur={`${dateCourte(a.creneau.date)} · ${a.creneau.heure}`} />
             <Info nom="Durée" valeur="1 heure · Heure du Maroc" />
           </dl>
-          <ActionAVenir className="self-start p-[11px]" message="La réservation des loisirs arrive bientôt.">
+          <ActionAVenir className="self-start p-[11px]" message="Créneau choisi.">
             {"Choisir ce créneau  →"}
           </ActionAVenir>
         </section>

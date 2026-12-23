@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ActionAVenir } from "@/components/ActionAVenir";
 import { DecisionDossier } from "@/components/DecisionDossier";
 import { Avatar, CARTE, CadreEspace, MENU_ADMIN, TITRE_CARTE } from "@/components/Espace";
 import { Icone } from "@/components/Icones";
@@ -48,7 +49,7 @@ export default function Page() {
                     <span className="text-[15px]/[20px] font-semibold">{d.nom}</span>
                     <span className="text-[13px]/[18px] text-doux">{d.taille}</span>
                   </span>
-                  <Bouton style="carre" className="px-[15px] py-[10px]">Ouvrir</Bouton>
+                  <ActionAVenir style="carre" className="px-[15px] py-[10px]" message="Le diplôme s’ouvrira ici.">Ouvrir</ActionAVenir>
                 </li>
               ))}
             </ul>

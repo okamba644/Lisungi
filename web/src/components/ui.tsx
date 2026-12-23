@@ -17,7 +17,7 @@ type BoutonProps = {
 
 /** Bouton ou lien. `whitespace-pre` garde le double espace avant « → », comme dans la maquette. */
 export function Bouton({ style = "plein", className = "px-4 py-[11px]", children, ...reste }: BoutonProps) {
-  const classes = `inline-flex shrink-0 items-center gap-[9px] whitespace-pre text-[14px]/[19px] font-semibold transition-colors ${STYLES[style]} ${className}`;
+  const classes = `inline-flex shrink-0 items-center gap-[9px] whitespace-pre text-[14px]/[19px] font-semibold transition motion-safe:active:scale-[0.97] ${STYLES[style]} ${className}`;
   if (reste.href !== undefined)
     return (
       <Link href={reste.href} className={classes}>

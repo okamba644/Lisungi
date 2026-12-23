@@ -30,7 +30,7 @@ export function MenuCompte({ compte: c }: { compte: Compte }) {
         <Icone nom="bas" className={`text-corail transition-transform ${ouvert ? "rotate-180" : ""}`} />
       </button>
       {ouvert && (
-        <div className="absolute top-[calc(100%+10px)] right-0 z-20 flex w-[292px] flex-col rounded-[18px] border border-ligne bg-white p-2 shadow-[0_18px_40px_-12px_rgb(59_18_53/0.28)]">
+        <div className="ouvrir absolute top-[calc(100%+10px)] right-0 z-20 flex w-[292px] flex-col rounded-[18px] border border-ligne bg-white p-2 shadow-[0_18px_40px_-12px_rgb(59_18_53/0.28)]">
           <div className="flex items-center gap-3 px-3 pt-2 pb-3">
             <Avatar nom={c.prenom} photo={c.photo} taille={48} />
             <div className="flex min-w-0 flex-col">
