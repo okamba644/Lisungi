@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { geoDistance, geoInterpolate, geoOrthographic, geoPath, type GeoPermissibleObjects } from "d3-geo";
 import { Apparait } from "./Animations";
-import { Icone } from "./Icones";
 import Image from "./Image";
 
 /** Nom, drapeau, longitude et latitude de la capitale. */
@@ -34,8 +33,7 @@ const borne = (n: number) => Math.min(1, Math.max(0, n));
 export function Globe() {
   const toile = useRef<HTMLCanvasElement>(null);
   const [actuel, setActuel] = useState(7);
-  const [pause, setPause] = useState(false);
-  const etat = useRef({ actuel: 7, pause: false, debut: 0, visible: false, relancer: () => {} });
+  const etat = useRef({ actuel: 7, debut: 0, visible: false, relancer: () => {} });
 
   const choisir = (i: number) => {
     const n = (i + PAYS.length) % PAYS.length;
@@ -120,7 +118,7 @@ export function Globe() {
       else if (!prise && t > lache) { const k = 1 - Math.exp(-dt / 420); vue = [vue[0] + (cible[0] - vue[0]) * k, vue[1] + (cible[1] - vue[1]) * k]; }
       peindre(t);
       if (calme.matches) return;
-      if (!e.pause && !prise && t > lache && t - e.debut > DUREE) choix.current(e.actuel + 1);
+      if (!prise && t > lache && t - e.debut > DUREE) choix.current(e.actuel + 1);
       if (e.visible) image = image || requestAnimationFrame(image1);
     };
     e.relancer = () => { if (!image && e.visible) image = requestAnimationFrame(image1); };
@@ -167,7 +165,6 @@ export function Globe() {
 
   const [nom, code] = PAYS[actuel];
   const suivant = PAYS[(actuel + 1) % PAYS.length][1];
-  const ROND = "flex size-11 items-center justify-center rounded-full border border-ligne bg-white text-prune transition hover:border-corail hover:text-corail";
   return (
     <section className="contenu flex flex-col gap-7 pt-[54px] lg:gap-10 lg:pt-[72px]">
       <Apparait>
@@ -183,13 +180,6 @@ export function Globe() {
             <p className="titre flex min-h-[44px] items-center text-[34px]/[40px] text-balance lg:min-h-[58px] lg:text-[min(50px,3.4vw)]/[56px] lg:whitespace-nowrap">{nom}</p>
           </div>
           <Image src={`/images/drapeaux/${suivant}.svg`} alt="" width={4} height={3} className="sr-only" />
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label="Pays précédent" onClick={() => choisir(actuel - 1)} className={ROND}><Icone nom="fleche" className="rotate-180" /></button>
-            <button type="button" aria-label={pause ? "Reprendre le défilement" : "Mettre en pause"} onClick={() => { etat.current.pause = !pause; setPause(!pause); }} className={ROND}>
-              <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden>{pause ? <path d="M4 2.500v11l9-5.500Z" /> : <path d="M4 2.500h3v11H4zM9 2.500h3v11H9z" />}</svg>
-            </button>
-            <button type="button" aria-label="Pays suivant" onClick={() => choisir(actuel + 1)} className={ROND}><Icone nom="fleche" /></button>
-          </div>
         </div>
       </div>
     </section>
