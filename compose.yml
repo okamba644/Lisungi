@@ -23,6 +23,12 @@ services:
       BASE_NOM: lisungi
       BASE_UTILISATEUR: lisungi
       BASE_MOT_DE_PASSE: ${MYSQL_PASSWORD:?Remplis MYSQL_PASSWORD dans le fichier .env}
+      # Boite qui envoie les e-mails. Tant que c'est vide, ils attendent.
+      EMAIL_COMPTE: ${EMAIL_COMPTE:-}
+      EMAIL_MOT_DE_PASSE: ${EMAIL_MOT_DE_PASSE:-}
+      EMAIL_SERVEUR: ${EMAIL_SERVEUR:-smtp.gmail.com}
+      EMAIL_PORT: ${EMAIL_PORT:-465}
+      ADRESSE_SITE: ${ADRESSE_SITE:-http://localhost:8080}
       TZ: Africa/Casablanca
     volumes:
       # Diplômes et connexions ouvertes : jamais accessibles depuis le site.

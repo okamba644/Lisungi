@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { CHAMP } from "./Acces";
 import { CARTE, TITRE_CARTE } from "./Espace";
-import { SERVEUR } from "@/lib/serveur";
 import { annoncer } from "./Annonce";
 import { Bouton } from "./ui";
 
@@ -39,14 +38,14 @@ export function DecisionDossier({ prenom, email, envoyer }: { prenom: string; em
         <>
           <label className="flex flex-col gap-[6px]">
             <span className="text-[14px]/[19px] font-semibold">Pourquoi ce refus ?</span>
-            <textarea value={motif} maxLength={1000} onChange={(e) => setMotif(e.target.value)} placeholder={SERVEUR ? `${prenom} lira ce message dans son espace` : `${prenom} lira ce message dans l’e-mail`} className={`${CHAMP.replace("h-[47px]", "h-[96px]")} resize-none py-3`} />
+            <textarea value={motif} maxLength={1000} onChange={(e) => setMotif(e.target.value)} placeholder={`${prenom} lira ce message dans l’e-mail`} className={`${CHAMP.replace("h-[47px]", "h-[96px]")} resize-none py-3`} />
           </label>
           <Bouton disabled={occupe} onClick={() => decider(false)} className="justify-center px-5 py-[13px]">Confirmer le refus</Bouton>
           <Bouton style="contour" onClick={() => setEtat("attente")} className="justify-center px-5 py-[13px]">Annuler</Bouton>
         </>
       ) : (
         <>
-          <p className="text-[14px]/[20px] text-doux">{SERVEUR ? `Si tu valides, l’espace mentor de ${prenom} s’ouvre et une notification l’attend. L’e-mail n’est pas encore branché.` : `Si tu valides, ${prenom} reçoit un e-mail d’accréditation et peut se connecter à son espace mentor.`}</p>
+          <p className="text-[14px]/[20px] text-doux">{`Si tu valides, ${prenom} reçoit un e-mail d’accréditation et peut se connecter à son espace mentor.`}</p>
           <Bouton disabled={occupe} onClick={() => decider(true)} className="justify-center px-5 py-[13px]">Valider le dossier</Bouton>
           <Bouton style="contour" onClick={() => setEtat("refus")} className="justify-center px-5 py-[13px]">Refuser</Bouton>
         </>

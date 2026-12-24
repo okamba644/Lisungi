@@ -14,7 +14,7 @@ function resume(): never
 function dossiers(): never
 {
     exiger('admin');
-    repondre(sql("SELECT d.id, CONCAT(u.prenom, ' ', u.nom) AS nom, d.formation, d.statut, d.envoye_le
+    repondre(sql("SELECT d.id, CONCAT(u.prenom, ' ', u.nom) AS nom, u.photo, d.formation, d.statut, d.envoye_le
                     FROM dossiers_mentors d JOIN utilisateurs u ON u.id = d.utilisateur_id
                    ORDER BY d.statut = 'a_valider' DESC, d.envoye_le DESC LIMIT 200")->fetchAll());
 }
@@ -22,7 +22,7 @@ function dossiers(): never
 function dossier(int $id): never
 {
     exiger('admin');
-    $d = ligne('SELECT d.id, d.utilisateur_id, d.formation, d.description, d.statut, d.motif_refus, d.envoye_le, u.prenom, u.nom, u.email, u.nationalite, u.au_maroc_depuis
+    $d = ligne('SELECT d.id, d.utilisateur_id, d.formation, d.description, d.statut, d.motif_refus, d.envoye_le, u.prenom, u.nom, u.photo, u.email, u.nationalite, u.au_maroc_depuis
                   FROM dossiers_mentors d JOIN utilisateurs u ON u.id = d.utilisateur_id WHERE d.id = ?', [$id]) ?? throw new Refus(404, 'Ce dossier n’existe pas.');
     $mentor = $d['utilisateur_id'];
     unset($d['utilisateur_id']);
@@ -37,20 +37,22 @@ function decider(int $id): never
     $admin = exiger('admin');
     $valide = match (recu()['decision'] ?? '') { 'valider' => true, 'refuser' => false, default => throw new Refus(422, 'Décision inconnue.') };
     $motif = $valide ? null : texte('motif', 'Pourquoi ce refus ?', 1000);
-    ensemble(function () use ($id, $admin, $valide, $motif) {
+    $u = ensemble(function () use ($id, $admin, $valide, $motif) {
         // La condition sur le statut évite de traiter deux fois le même dossier.
         $fait = sql("UPDATE dossiers_mentors SET statut = ?, motif_refus = ?, traite_par = ?, traite_le = NOW() WHERE id = ? AND statut = 'a_valider'", [$valide ? 'valide' : 'refuse', $motif, $admin['id'], $id]);
         if (!$fait->rowCount()) throw new Refus(409, 'Ce dossier a déjà été traité.');
-        $u = ligne('SELECT u.id, u.prenom, u.nom FROM utilisateurs u JOIN dossiers_mentors d ON d.utilisateur_id = u.id WHERE d.id = ?', [$id]);
+        $u = ligne('SELECT u.id, u.prenom, u.nom, u.email FROM utilisateurs u JOIN dossiers_mentors d ON d.utilisateur_id = u.id WHERE d.id = ?', [$id]);
         if (!$valide) {
             notifier((int) $u['id'], 'dossier', 'Dossier à corriger', mb_substr((string) $motif, 0, 480), '/inscription/mentor/verification');
-            return;
+            return $u;
         }
         $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT', "{$u['prenom']} {$u['nom']}"))), '-') ?: 'mentor';
         if (ligne('SELECT id FROM utilisateurs WHERE slug = ? AND id <> ?', [$slug, $u['id']])) $slug .= '-' . $u['id'];
         sql('UPDATE utilisateurs SET slug = ? WHERE id = ?', [$slug, $u['id']]);
         notifier((int) $u['id'], 'dossier', 'Ton espace mentor est ouvert', 'Ton dossier est validé. Tu peux donner tes cours sur Lisungi.', '/espace-mentor');
+        return $u;
     });
+    courrier($u['email'], $valide ? 'dossier-valide' : 'dossier-refuse', ['prenom' => $u['prenom'], 'motif' => (string) $motif]);
     dossier($id);
 }
 

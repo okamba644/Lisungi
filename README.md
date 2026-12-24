@@ -10,7 +10,7 @@ Plateforme d'entraide entre étudiants africains au Maroc : trouver un mentor, r
 | `web/` | Le site : Next.js, TypeScript, Tailwind CSS |
 | `maquettes/` | Les 30 écrans actuels, en deux formats : `ordinateur/` (1440 px) et `mobile/` (390 px) |
 | `api/` | Le serveur PHP : comptes, connexion, dossiers des mentors |
-| `emails/` | L'e-mail envoyé au mentor quand son dossier est validé |
+| `api/emails/` | Les e-mails envoyés aux mentors : dossier reçu, accepté, à corriger |
 | `base/` et `compose.yml` | Les tables MySQL et l’environnement Docker (voir `base/LISEZMOI.md`) |
 
 ## Lancer le vrai site (Docker)
@@ -89,7 +89,7 @@ Pour le voir sur un téléphone du même Wi-Fi : `npm run telephone`, puis ouvre
 
 ## Pas encore réel
 
-- la connexion avec Google, l'envoi des e-mails et le mot de passe oublié ;
+- la connexion avec Google et le mot de passe oublié ;
 - la messagerie, les offres, la réservation et le paiement ;
 - les paramètres du compte et le formulaire de contact ;
 - l'annuaire et les loisirs : ce sont encore des mentors et des activités d'exemple.

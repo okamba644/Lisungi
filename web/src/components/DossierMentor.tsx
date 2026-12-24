@@ -7,6 +7,8 @@ import { BLOC, JOURS, LANGUES, Plusieurs, TITRE } from "./FormulaireOffre";
 import { Icone } from "./Icones";
 import { SERVEUR } from "@/lib/serveur";
 import { useEnvoi } from "./envoi";
+import { PhotoProfil } from "./PhotoProfil";
+import { useSession } from "./Session";
 import { Bouton } from "./ui";
 
 /** Étape 2 de l’inscription d’un mentor. Le super admin reçoit ce dossier et le valide. */
@@ -15,11 +17,18 @@ export function DossierMentor() {
   const google = useSearchParams().get("via") === "google" && !SERVEUR;
   const { envoyer, erreur, occupe } = useEnvoi();
   const [fichiers, setFichiers] = useState<string[]>([]);
+  const [photo, setPhoto] = useState<Blob>();
+  const { compte } = useSession();
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (SERVEUR) return void envoyer("dossier", new FormData(e.currentTarget)); router.push("/inscription/mentor/verification"); }} className="flex flex-col gap-[14px]">
+    <form onSubmit={(e) => { e.preventDefault(); if (SERVEUR) {
+        const f = new FormData(e.currentTarget);
+        if (photo) f.set("photo", photo, "photo.jpg");
+        return void envoyer("dossier", f);
+      } router.push("/inscription/mentor/verification"); }} className="flex flex-col gap-[14px]">
       <section className={BLOC}>
         <h2 className={TITRE}>Toi</h2>
+        <PhotoProfil actuelle={compte?.photo ?? undefined} changer={setPhoto} />
         <div className="grid gap-4 lg:grid-cols-2">
           <Champ nom="Prénom" cle="prenom" exemple="Ton prénom" valeur={google ? "Merveille" : undefined} requis />
           <Champ nom="Nom" cle="nom" exemple="Ton nom" valeur={google ? "Mbadinga" : undefined} requis />

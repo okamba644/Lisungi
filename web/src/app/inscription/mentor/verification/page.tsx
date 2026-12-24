@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { DossierRefuse } from "@/components/DossierRefuse";
 import { Icone } from "@/components/Icones";
-import { SERVEUR } from "@/lib/serveur";
 import { Bouton } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Dossier en vérification" };
@@ -10,7 +9,7 @@ const SUIVI = [
   { nom: "Compte créé", texte: "Ton e-mail et ton mot de passe sont enregistrés.", etat: "fait" },
   { nom: "Dossier envoyé", texte: "On a bien reçu tes informations et tes diplômes.", etat: "fait" },
   { nom: "Vérification", texte: "L’équipe Lisungi lit ton dossier.", etat: "en cours" },
-  { nom: "Espace mentor ouvert", texte: SERVEUR ? "Tu reçois une notification." : "Tu reçois un e-mail et une notification.", etat: "" },
+  { nom: "Espace mentor ouvert", texte: "Tu reçois un autre e-mail : tu peux alors te connecter.", etat: "" },
 ];
 
 /** Ce que voit un mentor tant que le super admin n’a pas validé son dossier. */
@@ -21,7 +20,7 @@ export default function Page() {
       <div className="mx-auto flex max-w-[860px] flex-col gap-6 lg:gap-8">
         <header className="flex flex-col gap-3">
           <h1 className="titre text-[42px]/[44px] lg:text-[72px]/[74px]">Ton dossier est envoyé.</h1>
-          <p className="text-[17px]/[25px] text-doux lg:text-[20px]/[29px]">{SERVEUR ? "Reviens te connecter : une notification te prévient dès que ton espace mentor est ouvert." : "On te prévient par e-mail dès que ton espace mentor est ouvert."}</p>
+          <p className="text-[17px]/[25px] text-doux lg:text-[20px]/[29px]">On t’envoie un e-mail de confirmation. Dès que ton dossier est accepté, tu en reçois un autre et tu peux te connecter.</p>
         </header>
         <ol className="flex flex-col gap-1 rounded-[18px] border border-ligne bg-white p-[18px] lg:p-7">
           {SUIVI.map((s) => (

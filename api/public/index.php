@@ -5,6 +5,7 @@ declare(strict_types=1);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 require __DIR__ . '/../src/outils.php';
+require __DIR__ . '/../src/courrier.php';
 require __DIR__ . '/../src/comptes.php';
 require __DIR__ . '/../src/admin.php';
 
@@ -13,6 +14,7 @@ try {
     $chemin = rtrim((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
     // Un autre site ne peut pas ajouter cet en-tête : il ne peut donc pas agir à la place d'une personne connectée.
     if ($methode !== 'GET' && ($_SERVER['HTTP_X_LISUNGI'] ?? '') !== '1') throw new Refus(403, 'Demande refusée.');
+    if ($methode === 'GET' && preg_match('#^/api/photos/([a-f0-9]{32}\.(?:jpg|png|webp))$#', $chemin, $m)) photo($m[1]);
     ouvrirSession();
     $n = preg_match('#/(\d{1,18})(?:/|$)#', $chemin, $m) ? (int) $m[1] : 0;
     $route = "$methode " . preg_replace('#/\d{1,18}(?=/|$)#', '/#', $chemin);
@@ -21,16 +23,16 @@ try {
         'POST /api/inscription' => sInscrire(),
         'POST /api/connexion' => seConnecter(),
         'POST /api/deconnexion' => (function () {
-            $_SESSION = [];
-            session_destroy();
-            setcookie('lisungi', '', ['expires' => 1, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
+            sortir();
             repondre(['compte' => null]);
         })(),
         'POST /api/profil' => completerProfil(),
         'POST /api/dossier' => envoyerDossier(),
         'POST /api/notifications/lues' => (function () {
             $u = moi() ?? throw new Refus(401, 'Connecte-toi pour continuer.');
-            sql('UPDATE notifications SET lue_le = NOW() WHERE utilisateur_id = ? AND lue_le IS NULL', [$u['id']]);
+            // Une seule si elle est précisée, sinon toutes. Jamais celles d'une autre personne.
+            $une = recu()['id'] ?? null;
+            sql('UPDATE notifications SET lue_le = NOW() WHERE utilisateur_id = ? AND lue_le IS NULL' . (is_int($une) ? ' AND id = ?' : ''), is_int($une) ? [$u['id'], $une] : [$u['id']]);
             repondre(['compte' => compte($u)]);
         })(),
         'GET /api/admin/resume' => resume(),

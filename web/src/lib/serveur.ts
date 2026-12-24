@@ -13,11 +13,11 @@ export type CompteServeur = {
   espace: string;
   statut: Statut | null;
   motif: string | null;
-  avis: { titre: string; texte: string; type: "message" | "seance" | "annulation" | "facture" | "dossier"; lien: string; nouveau: boolean; le: string }[];
+  avis: { id: number; titre: string; texte: string; type: "message" | "seance" | "annulation" | "facture" | "dossier"; lien: string; nouveau: boolean; le: string }[];
 };
-export type DossierResume = { id: number; nom: string; formation: string; statut: Statut; envoye_le: string };
+export type DossierResume = { id: number; nom: string; photo: string | null; formation: string; statut: Statut; envoye_le: string };
 export type DossierComplet = {
-  id: number; prenom: string; nom: string; email: string; nationalite: string; au_maroc_depuis: number; formation: string; description: string;
+  id: number; prenom: string; nom: string; photo: string | null; email: string; nationalite: string; au_maroc_depuis: number; formation: string; description: string;
   statut: Statut; motif_refus: string | null; envoye_le: string; langues: string[];
   disponibilites: { jour: number; de: string; a: string }[]; diplomes: { id: number; nom: string; taille: number }[];
 };
@@ -53,5 +53,5 @@ export const versCompte = (c: CompteServeur): Compte => ({
   email: c.email,
   photo: c.photo ?? undefined,
   espace: c.espace,
-  avis: c.avis.map((a): Avis => ({ titre: a.titre, texte: a.texte, quand: dateServeur(a.le), lien: a.lien, icone: ICONES[a.type], nouveau: a.nouveau })),
+  avis: c.avis.map((a): Avis => ({ id: a.id, titre: a.titre, texte: a.texte, quand: dateServeur(a.le), lien: a.lien, icone: ICONES[a.type], nouveau: a.nouveau })),
 });

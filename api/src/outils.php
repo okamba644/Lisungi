@@ -54,10 +54,16 @@ function ensemble(callable $travail): mixed
 
 function repondre(mixed $donnees, int $statut = 200): never
 {
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
     http_response_code($statut);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     echo json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    // La personne a déjà sa réponse : les e-mails partent ensuite, sans la faire attendre.
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+        try { envoyerCourriers(); } catch (Throwable $e) { error_log((string) $e); }
+    }
     exit;
 }
 
@@ -123,16 +129,30 @@ function entrer(int $id): void
     $_SESSION['id'] = $id;
 }
 
+function sortir(): void
+{
+    $_SESSION = [];
+    session_destroy();
+    setcookie('lisungi', '', ['expires' => 1, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
+}
+
 /** La personne connectée, relue dans la base à chaque demande. */
 function moi(): ?array
 {
     if (empty($_SESSION['id'])) return null;
-    return ligne(
+    $u = ligne(
         'SELECT u.id, u.role, u.prenom, u.nom, u.email, u.photo, u.profil_complet, d.statut, d.motif_refus
            FROM utilisateurs u LEFT JOIN dossiers_mentors d ON d.utilisateur_id = u.id
           WHERE u.id = ? AND u.actif = 1',
         [$_SESSION['id']],
     );
+    return $u && enAttente($u) ? null : $u;
+}
+
+/** Un mentor dont le dossier est en vérification n'est jamais connecté. */
+function enAttente(array $u): bool
+{
+    return $u['role'] === 'mentor' && $u['statut'] === 'a_valider';
 }
 
 function exiger(string $role): array
@@ -165,6 +185,6 @@ function compte(?array $u): ?array
     return [
         'prenom' => $u['prenom'], 'nom' => $u['nom'], 'email' => $u['email'], 'role' => $u['role'], 'photo' => $u['photo'],
         'espace' => espace($u), 'statut' => $u['statut'], 'motif' => $u['motif_refus'],
-        'avis' => array_map(fn($a) => ['titre' => $a['titre'], 'texte' => $a['texte'], 'type' => $a['type'], 'lien' => $a['lien'] ?? espace($u), 'nouveau' => (bool) $a['nouveau'], 'le' => $a['created_at']], $avis),
+        'avis' => array_map(fn($a) => ['id' => (int) $a['id'], 'titre' => $a['titre'], 'texte' => $a['texte'], 'type' => $a['type'], 'lien' => $a['lien'] ?? espace($u), 'nouveau' => (bool) $a['nouveau'], 'le' => $a['created_at']], $avis),
     ];
 }

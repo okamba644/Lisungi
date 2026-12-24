@@ -135,7 +135,7 @@ export const ADMIN = {
   ],
 };
 
-export type Avis = { titre: string; texte: string; quand: string; lien: string; icone: "message" | "annule" | "facture" | "seance" | "document"; nouveau?: boolean };
+export type Avis = { id?: number; titre: string; texte: string; quand: string; lien: string; icone: "message" | "annule" | "facture" | "seance" | "document"; nouveau?: boolean };
 
 /** Notifications de chaque rôle. En service, elles arrivent en direct. */
 export const NOTIFICATIONS: Record<Compte["role"], Avis[]> = {

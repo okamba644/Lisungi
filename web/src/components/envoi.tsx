@@ -13,12 +13,14 @@ export function useEnvoi() {
     setErreur("");
     setOccupe(true);
     try {
-      changer((await appeler<{ compte: CompteServeur }>(chemin, corps)).compte);
+      const r = await appeler<{ compte: CompteServeur | null; vers?: string }>(chemin, corps);
+      // Le serveur a déconnecté la personne : on recharge pour repartir sans compte.
+      if (r.vers) return window.location.replace(r.vers);
+      changer(r.compte);
     } catch (e) {
       setErreur((e as Error).message);
-    } finally {
-      setOccupe(false);
     }
+    setOccupe(false);
   };
   return { envoyer, occupe, erreur: erreur ? <p role="alert" className="rounded-[14px] bg-rose p-[14px] text-[15px]/[21px] font-semibold text-brique">{erreur}</p> : null };
 }

@@ -30,6 +30,8 @@ export function Session({ children }: { children: ReactNode }) {
 function destination(chemin: string, c: CompteServeur | null): string | undefined {
   const p = chemin.replace(/\/$/, "") || "/";
   const prive = /^\/(admin|espace-mentor|espace-etudiant|tableau-de-bord|parametres|inscription\/profil|inscription\/mentor\/(dossier|verification))(\/|$)/.test(p);
+  // Page des étapes : un mentor en attente la voit sans être connecté.
+  if (!c && p === "/inscription/mentor/verification") return;
   if (!c) return prive ? "/connexion" : undefined;
   if (/^\/(connexion|inscription|inscription\/mentor)$/.test(p)) return c.espace;
   if (!prive || p === "/parametres") return;
@@ -47,6 +49,6 @@ export function Garde({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (vers) router.replace(vers);
   }, [vers, router]);
-  const attend = SERVEUR && (vers || (compte === undefined && destination(chemin, null)));
+  const attend = SERVEUR && (vers || (compte === undefined && (destination(chemin, null) || chemin.startsWith("/inscription/mentor/verification"))));
   return attend ? <p role="status" className="contenu py-24 text-center text-[16px]/[24px] text-doux">Un instant…</p> : children;
 }

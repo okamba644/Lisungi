@@ -23,7 +23,8 @@ const DANS_ESPACE = /^\/(tableau-de-bord|messages|espace|admin|parametres|inscri
 export function Navigation() {
   const chemin = usePathname();
   const { compte: reel } = useSession();
-  const compte = SERVEUR ? (reel ? versCompte(reel) : undefined) : compteDeDemo(chemin);
+  // Un futur mentor qui n’a pas encore envoyé son dossier n’est pas montré comme connecté.
+  const compte = SERVEUR ? (reel && (reel.role !== "mentor" || reel.statut) ? versCompte(reel) : undefined) : compteDeDemo(chemin);
   // Le tableau de bord n’existe que pour une personne connectée. Sur mobile, il est dans le menu du compte.
   const liens = compte
     ? [...LIENS, { href: compte.espace, nom: "Tableau de bord", actif: (p: string) => DANS_ESPACE.test(p) }]

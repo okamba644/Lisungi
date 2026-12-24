@@ -32,7 +32,7 @@ function seConnecter(): never
     $email = email();
     freiner($email);
     $mdp = recu()['mot_de_passe'] ?? '';
-    $u = ligne('SELECT id, mot_de_passe FROM utilisateurs WHERE email = ? AND actif = 1', [$email]);
+    $u = ligne('SELECT u.id, u.role, u.mot_de_passe, d.statut FROM utilisateurs u LEFT JOIN dossiers_mentors d ON d.utilisateur_id = u.id WHERE u.email = ? AND u.actif = 1', [$email]);
     // Même durée et même message si l'e-mail n'existe pas : on ne dit pas qui est inscrit.
     $hache = $u['mot_de_passe'] ?? '$2y$12$XuXSB9tIBIBiGCdWP1vblu1.X3C2X9FE0WiN3FLrwSp9PmXIWY3SK';
     if (!password_verify(is_string($mdp) ? $mdp : '', $hache) || !$u) {
@@ -40,6 +40,7 @@ function seConnecter(): never
         throw new Refus(401, 'E-mail ou mot de passe incorrect.');
     }
     sql('DELETE FROM tentatives_connexion WHERE email = ?', [$email]);
+    if (enAttente($u)) throw new Refus(403, 'Ton dossier est en cours de vérification. Tu pourras te connecter dès qu’il est accepté : on te prévient par e-mail.');
     sql('UPDATE utilisateurs SET vu_le = NOW() WHERE id = ?', [$u['id']]);
     entrer((int) $u['id']);
     repondre(['compte' => compte(moi())]);
@@ -90,6 +91,29 @@ function diplomesRecus(): array
     return count($gardes) <= 5 ? $gardes : throw new Refus(422, '5 diplômes maximum.');
 }
 
+/** La photo de profil, vérifiée par son contenu. Rien si aucune photo n'est envoyée. */
+function photoRecue(): ?array
+{
+    $f = $_FILES['photo'] ?? null;
+    if (!$f || is_array($f['error']) || $f['error'] === UPLOAD_ERR_NO_FILE) return null;
+    if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > 5 * 1024 * 1024) throw new Refus(422, 'Ta photo est trop lourde : 5 Mo maximum.');
+    $type = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+    $t = @getimagesize($f['tmp_name']);
+    if (!in_array($type, ['image/jpeg', 'image/png', 'image/webp'], true) || !$t || $t[0] < 1 || $t[0] > 8000 || $t[1] > 8000) throw new Refus(422, 'Ta photo de profil doit être une image JPEG, PNG ou WebP.');
+    return ['tmp' => $f['tmp_name'], 'nom' => bin2hex(random_bytes(16)) . '.' . TYPES_DIPLOME[$type]];
+}
+
+function photo(string $nom): never
+{
+    $f = (getenv('DOSSIER_DONNEES') ?: '/donnees') . "/photos/$nom";
+    if (!is_file($f)) throw new Refus(404, 'Cette photo n’existe pas.');
+    header('Content-Type: ' . array_search(pathinfo($nom, PATHINFO_EXTENSION), TYPES_DIPLOME, true));
+    header('Content-Length: ' . filesize($f));
+    header('Cache-Control: private, max-age=86400');
+    readfile($f);
+    exit;
+}
+
 function envoyerDossier(): never
 {
     $u = exiger('mentor');
@@ -107,13 +131,18 @@ function envoyerDossier(): never
     $a = (string) texte('a', 'À', 5);
     if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $de) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $a) || $a <= $de) throw new Refus(422, 'L’heure de fin doit être après l’heure de début.');
     $diplomes = diplomesRecus();
+    $photo = photoRecue();
+    if (!$photo && !$u['photo']) throw new Refus(422, 'Ajoute ta photo de profil.');
     $range = (getenv('DOSSIER_DONNEES') ?: '/donnees') . '/diplomes';
     if (!is_dir($range)) mkdir($range, 0700, true);
+
+    $album = dirname($range) . '/photos';
+    if (!is_dir($album)) mkdir($album, 0700, true);
 
     $poses = [];
     $anciens = [];
     try {
-        ensemble(function () use ($u, $prenom, $nom, $nationalite, $arrivee, $formation, $description, $langues, $jours, $de, $a, $diplomes, $range, &$poses, &$anciens) {
+        ensemble(function () use ($u, $prenom, $nom, $nationalite, $arrivee, $formation, $description, $langues, $jours, $de, $a, $diplomes, $range, $photo, $album, &$poses, &$anciens) {
             $id = $u['id'];
             sql('UPDATE utilisateurs SET prenom = ?, nom = ?, nationalite = ?, au_maroc_depuis = ?, profil_complet = 1, politique_acceptee_le = COALESCE(politique_acceptee_le, NOW()) WHERE id = ?', [$prenom, $nom, $nationalite, $arrivee, $id]);
             sql("INSERT INTO dossiers_mentors (utilisateur_id, formation, description, statut, envoye_le) VALUES (?, ?, ?, 'a_valider', NOW())
@@ -133,14 +162,22 @@ function envoyerDossier(): never
                 $poses[] = $chemin;
                 sql('INSERT INTO diplomes (dossier_id, nom_fichier, chemin, type_mime, taille_octets) VALUES (?, ?, ?, ?, ?)', [$dossier, $d['nom'], $chemin, $d['type'], $d['taille']]);
             }
-            notifier($id, 'dossier', 'Dossier bien reçu', 'L’équipe Lisungi le vérifie. Tu seras prévenu ici.', '/inscription/mentor/verification');
+            if ($photo) {
+                if (!move_uploaded_file($photo['tmp'], "$album/{$photo['nom']}")) throw new RuntimeException('Photo non enregistrée');
+                sql('UPDATE utilisateurs SET photo = ? WHERE id = ?', ["/api/photos/{$photo['nom']}", $id]);
+            }
             foreach (sql("SELECT id FROM utilisateurs WHERE role = 'admin' AND actif = 1")->fetchAll() as $admin)
                 notifier((int) $admin['id'], 'dossier', 'Nouveau dossier de mentor', "$prenom a envoyé son dossier.", "/admin/dossier?id=$dossier");
         });
     } catch (Throwable $e) {
         foreach ($poses as $p) @unlink("$range/$p");
+        if ($photo) @unlink("$album/{$photo['nom']}");
         throw $e;
     }
     foreach ($anciens as $p) @unlink("$range/" . basename($p));
-    repondre(['compte' => compte(moi())], 201);
+    if ($photo && str_starts_with((string) $u['photo'], '/api/photos/')) @unlink("$album/" . basename($u['photo']));
+    courrier($u['email'], 'dossier-recu', ['prenom' => (string) $prenom]);
+    // Pas encore mentor : on le déconnecte. Il pourra entrer une fois le dossier traité.
+    sortir();
+    repondre(['compte' => null, 'vers' => '/inscription/mentor/verification/'], 201);
 }

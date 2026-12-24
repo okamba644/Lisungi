@@ -45,7 +45,7 @@ function ListeDossiers({ dossiers, vide }: { dossiers: DossierResume[]; vide: st
       {dossiers.map((d) => (
         <li key={d.id} className="flex flex-col gap-3 border-t border-ligne py-[14px] first:border-t-0 first:pt-1 last:pb-0 lg:flex-row lg:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <Avatar nom={d.nom} />
+            <Avatar photo={d.photo ?? undefined} nom={d.nom} />
             <div className="flex min-w-0 flex-col gap-px">
               <p className="text-[16px]/[22px] font-bold break-words">{d.nom}</p>
               <p className="text-[14px]/[19px] break-words text-doux">{d.formation}</p>
@@ -149,7 +149,7 @@ export function DossierReel() {
     <CadreEspace titre="Super admin" menu={MENU} actif="Mentors">
       <Bouton href="/admin/mentors" style="carre" className="self-start px-[14px] py-[11px]">{"←  Retour aux dossiers"}</Bouton>
       <header className="flex items-center gap-4">
-        <Avatar nom={d.prenom} taille={76} />
+        <Avatar nom={d.prenom} photo={d.photo ?? undefined} taille={76} />
         <div className="flex min-w-0 flex-col items-start gap-1">
           <h1 className="titre text-[30px]/[33px] break-words lg:text-[46px]/[49px]">{`${d.prenom} ${d.nom}`}</h1>
           <p className="text-[14px]/[20px] font-medium text-doux">{`Dossier reçu le ${dateServeur(d.envoye_le)}`}</p>
