@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { dateCourte } from "@/lib/format";
 import { DUREES, prix, type Fiche, type OffreReelle } from "@/lib/mentors-reels";
@@ -16,7 +16,8 @@ const ETAPE = "text-[15px]/[20px] font-bold";
 /** L’étudiant choisit un cours, un jour et une heure, puis envoie sa demande au mentor. */
 export function ReserverReel({ f }: { f: Fiche }) {
   const { compte } = useSession();
-  const [id, setId] = useState(f.offres[0]?.id);
+  const voulue = Number(useSearchParams().get("offre"));
+  const [id, setId] = useState((f.offres.find((o) => o.id === voulue) ?? f.offres[0])?.id);
   const offre = f.offres.find((o) => o.id === id);
   return (
     <aside id="reserver" className="flex min-w-0 scroll-mt-4 flex-col gap-[14px] rounded-[18px] border border-ligne bg-white p-[18px] lg:w-[400px] lg:shrink-0 lg:p-6">

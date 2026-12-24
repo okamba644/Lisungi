@@ -77,14 +77,17 @@ function reserver(): never
         sql('INSERT INTO creneaux (mentor_id, debut, fin) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE fin = VALUES(fin)', [$o['mentor_id'], $debut, $fin]);
         $creneau = ligne('SELECT id FROM creneaux WHERE mentor_id = ? AND debut = ?', [$o['mentor_id'], $debut]);
         sql('INSERT INTO seances (offre_id, etudiant_id, creneau_id, format, message, prix) VALUES (?, ?, ?, ?, ?, ?)', [$o['id'], $u['id'], $creneau['id'], $format, $message, round((float) $o['tarif'] * $o['duree_minutes'] / 60, 2)]);
+        // Le mot de l'étudiant ouvre aussi leur conversation.
+        if ($message !== null) deposer(conversationEntre((int) $u['id'], (int) $o['mentor_id']), (int) $u['id'], $message);
         prevenirSeance((int) $o['mentor_id'], 'seance', 'Nouvelle demande de séance', "{$u['prenom']} {$u['nom']} veut suivre « {$o['intitule']} » le " . quand($debut) . '. Accepte ou refuse depuis ton espace.', '/espace-mentor');
     });
     repondre(['ok' => true], 201);
 }
 
-const SEANCES = "SELECT s.id, s.statut, s.format, s.message, CAST(s.prix AS DOUBLE) AS prix, s.motif_annulation AS motif, s.created_at AS demandee_le, c.debut, c.fin,
+const SEANCES = "SELECT s.id, s.statut, s.format, s.message, s.lien_visio AS visio, v.id AS conversation, CAST(s.prix AS DOUBLE) AS prix, s.motif_annulation AS motif, s.created_at AS demandee_le, c.debut, c.fin,
         o.intitule, o.ville, o.lieu, e.id AS etudiant_id, CONCAT(e.prenom, ' ', e.nom) AS etudiant, e.photo AS etudiant_photo, m.id AS mentor_id, CONCAT(m.prenom, ' ', m.nom) AS mentor, m.slug AS mentor_slug, m.photo AS mentor_photo
-   FROM seances s JOIN creneaux c ON c.id = s.creneau_id JOIN offres o ON o.id = s.offre_id JOIN utilisateurs e ON e.id = s.etudiant_id JOIN utilisateurs m ON m.id = o.mentor_id";
+   FROM seances s JOIN creneaux c ON c.id = s.creneau_id JOIN offres o ON o.id = s.offre_id JOIN utilisateurs e ON e.id = s.etudiant_id JOIN utilisateurs m ON m.id = o.mentor_id
+   LEFT JOIN conversations v ON v.etudiant_id = e.id AND v.mentor_id = m.id";
 
 /** Une séance confirmée dont l'heure est passée devient « terminée ». Une demande restée sans réponse est refusée. */
 function lireSeances(string $condition, array $valeurs, string $ordre = 'c.debut DESC'): array
@@ -103,7 +106,8 @@ function mesSeances(array $u): never
 function toutesLesSeances(): never
 {
     exiger('admin');
-    repondre(lireSeances('1 = 1', []));
+    // Le mot de l'étudiant et le lien de visio restent entre eux.
+    repondre(array_map(fn($s) => array_diff_key($s, ['message' => 1, 'visio' => 1, 'conversation' => 1]), lireSeances('1 = 1', [])));
 }
 
 function repondreDemande(int $id): never
@@ -113,6 +117,12 @@ function repondreDemande(int $id): never
     $s = lireSeances('s.id = ? AND o.mentor_id = ?', [$id, $u['id']])[0] ?? throw new Refus(404, 'Cette demande n’existe pas.');
     ensemble(function () use ($s, $oui) {
         if (!sql("UPDATE seances SET statut = ? WHERE id = ? AND statut = 'demandee'", [$oui ? 'confirmee' : 'refusee', $s['id']])->rowCount()) throw new Refus(409, 'Cette demande a déjà une réponse.');
+        if ($oui) {
+            $c = conversationEntre((int) $s['etudiant_id'], (int) $s['mentor_id']);
+            // Une demande faite avant l'arrivée du chat : son mot n'y est pas encore.
+            if (!$s['conversation'] && $s['message']) deposer($c, (int) $s['etudiant_id'], $s['message']);
+            deposer($c, (int) $s['mentor_id'], "Séance confirmée : « {$s['intitule']} », " . quand($s['debut']) . '.');
+        }
         prevenirSeance((int) $s['etudiant_id'], $oui ? 'seance' : 'annulation', $oui ? 'Ta séance est confirmée' : 'Ta demande est refusée',
             $oui ? "{$s['mentor']} t’attend pour « {$s['intitule']} » le " . quand($s['debut']) . '.' : "{$s['mentor']} n’est pas disponible le " . quand($s['debut']) . '. Choisis une autre heure ou un autre mentor.', '/tableau-de-bord');
     });
@@ -130,5 +140,33 @@ function annulerSeance(int $id): never
         $mentor = $u['role'] === 'mentor';
         prevenirSeance((int) ($mentor ? $s['etudiant_id'] : $s['mentor_id']), 'annulation', 'Séance annulée', ($mentor ? $s['mentor'] : $s['etudiant']) . " a annulé « {$s['intitule']} » du " . quand($s['debut']) . '.' . ($motif ? " Raison : $motif" : ''), $mentor ? '/tableau-de-bord' : '/espace-mentor');
     });
+    mesSeances($u);
+}
+
+const SITES_VISIO = ['meet.google.com', 'zoom.us', 'teams.microsoft.com', 'teams.live.com', 'whereby.com', 'meet.jit.si'];
+
+/** Seulement des sites de visio connus : un lien vers n'importe où pourrait piéger l'étudiant. */
+function visioRecue(): ?string
+{
+    $l = texte('lien', 'Lien de la visio', 500, false);
+    if ($l === null) return null;
+    if (!preg_match('#^https?://#i', $l)) $l = "https://$l";
+    $p = parse_url($l);
+    $hote = strtolower($p['host'] ?? '');
+    $connu = array_filter(SITES_VISIO, fn($s) => $hote === $s || str_ends_with($hote, ".$s"));
+    if (!filter_var($l, FILTER_VALIDATE_URL) || strtolower($p['scheme'] ?? '') !== 'https' || isset($p['user']) || isset($p['port']) || !$connu) throw new Refus(422, 'Colle un lien Google Meet, Zoom, Teams, Whereby ou Jitsi.');
+    return $l;
+}
+
+function mettreVisio(int $id): never
+{
+    $u = mentorValide();
+    $lien = visioRecue();
+    $s = lireSeances('s.id = ? AND o.mentor_id = ?', [$id, $u['id']])[0] ?? throw new Refus(404, 'Cette séance n’existe pas.');
+    if ($s['statut'] !== 'confirmee' || $s['format'] !== 'en_ligne') throw new Refus(409, 'Le lien se met sur une séance en ligne confirmée.');
+    if ($lien !== $s['visio']) {
+        sql('UPDATE seances SET lien_visio = ? WHERE id = ?', [$lien, $id]);
+        if ($lien) prevenirSeance((int) $s['etudiant_id'], 'seance', 'Ton lien de visio est prêt', "{$s['mentor']} a ajouté le lien pour « {$s['intitule']} », " . quand($s['debut']) . '. Tu le trouves dans ton espace.', '/tableau-de-bord');
+    }
     mesSeances($u);
 }

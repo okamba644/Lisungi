@@ -85,8 +85,7 @@ function ouvrirConversation(): never
         if (!ligne('SELECT s.id FROM seances s JOIN offres o ON o.id = s.offre_id WHERE s.etudiant_id = ? AND o.mentor_id = ? LIMIT 1', [$e, $u['id']])) throw new Refus(403, 'Tu peux écrire à un étudiant quand il a demandé une séance.');
         $paire = [$e, $u['id']];
     }
-    sql('INSERT INTO conversations (etudiant_id, mentor_id) VALUES (?, ?) ON DUPLICATE KEY UPDATE id = id', $paire);
-    repondre(['id' => ligne('SELECT id FROM conversations WHERE etudiant_id = ? AND mentor_id = ?', $paire)['id']]);
+    repondre(['id' => conversationEntre(...$paire)]);
 }
 
 /** Les 200 derniers messages, ou seulement ceux qui suivent « apres ». Ceux de l'autre personne deviennent lus. */
@@ -109,6 +108,21 @@ function lienConversation(string $role, int $id): string
     return ($role === 'mentor' ? '/espace-mentor' : '/espace-etudiant') . "/messages?c=$id";
 }
 
+/** La conversation entre ces deux personnes, créée si besoin. */
+function conversationEntre(int $etudiant, int $mentor): int
+{
+    sql('INSERT INTO conversations (etudiant_id, mentor_id) VALUES (?, ?) ON DUPLICATE KEY UPDATE id = id', [$etudiant, $mentor]);
+    return (int) ligne('SELECT id FROM conversations WHERE etudiant_id = ? AND mentor_id = ?', [$etudiant, $mentor])['id'];
+}
+
+function deposer(int $conversation, int $auteur, string $texte): int
+{
+    sql('INSERT INTO messages (conversation_id, auteur_id, texte) VALUES (?, ?, ?)', [$conversation, $auteur, chiffrer($texte, $conversation, $auteur)]);
+    $n = (int) base()->lastInsertId();
+    sql('UPDATE conversations SET dernier_message_le = NOW() WHERE id = ?', [$conversation]);
+    return $n;
+}
+
 function ecrire(int $id): never
 {
     $u = correspondant();
@@ -120,9 +134,7 @@ function ecrire(int $id): never
     $lien = lienConversation($a['role'], $c['id']);
     $deja = ligne("SELECT id FROM notifications WHERE utilisateur_id = ? AND type = 'message' AND lue_le IS NULL AND lien = ?", [$a['id'], $lien]);
     $nouveau = ensemble(function () use ($u, $c, $a, $texte, $lien, $deja): int {
-        sql('INSERT INTO messages (conversation_id, auteur_id, texte) VALUES (?, ?, ?)', [$c['id'], $u['id'], chiffrer($texte, $c['id'], $u['id'])]);
-        $n = (int) base()->lastInsertId();
-        sql('UPDATE conversations SET dernier_message_le = NOW() WHERE id = ?', [$c['id']]);
+        $n = deposer($c['id'], $u['id'], $texte);
         // Une seule notification par conversation tant qu'elle n'est pas lue. Jamais le texte du message.
         if (!$deja) notifier($a['id'], 'message', 'Nouveau message', "{$u['prenom']} {$u['nom']} t’a écrit.", $lien);
         return $n;

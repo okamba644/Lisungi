@@ -9,6 +9,7 @@ const SUJETS = [
     'dossier-refuse' => 'Ton dossier de mentor est à corriger',
     'seance' => '', // le titre de la notification sert d'objet
     'contact' => '',
+    'mot-de-passe' => 'Choisis un nouveau mot de passe',
     'essai' => 'Les e-mails de Lisungi fonctionnent',
 ];
 

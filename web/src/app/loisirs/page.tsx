@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { CatalogueLoisirs } from "@/components/CatalogueLoisirs";
 import { EnTetePage } from "@/components/ui";
+import { LoisirsReel } from "@/components/LoisirsReel";
 import { listerActivites } from "@/lib/api";
+import { SERVEUR } from "@/lib/serveur";
 
 export const metadata: Metadata = { title: "Loisirs & langues" };
 
@@ -21,7 +23,7 @@ export default async function PageLoisirs() {
         </div>
       </section>
       <div className="contenu flex flex-col gap-4 py-[22px] lg:py-[30px]">
-        <CatalogueLoisirs activites={await listerActivites()} />
+        {SERVEUR ? <LoisirsReel /> : <CatalogueLoisirs activites={await listerActivites()} />}
       </div>
     </>
   );

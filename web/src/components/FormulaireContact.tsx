@@ -17,7 +17,7 @@ export function FormulaireContact() {
     const f = e.currentTarget;
     if (!SERVEUR) {
       f.reset();
-      return annoncer("Ton message est prêt à partir.");
+      return annoncer("Exemple : ton message n’est pas envoyé.");
     }
     setErreur("");
     setOccupe(true);
@@ -33,7 +33,7 @@ export function FormulaireContact() {
   if (envoye)
     return (
       <div role="status" className={cadre}>
-        <h2 className="titre text-[30px]/[34px]">Message bien envoyé.</h2>
+        <h2 className="titre text-[30px]/[34px]">Ton message est parti !</h2>
         <p className="text-[16px]/[25px] text-doux">L’équipe Lisungi l’a reçu et te répond par e-mail.</p>
         <Bouton style="contour" onClick={() => setEnvoye(false)} className="self-start px-5 py-[13px]">Écrire un autre message</Bouton>
       </div>

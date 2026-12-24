@@ -13,6 +13,7 @@ require __DIR__ . '/../src/gestion.php';
 require __DIR__ . '/../src/seances.php';
 require __DIR__ . '/../src/messages.php';
 require __DIR__ . '/../src/contact.php';
+require __DIR__ . '/../src/oubli.php';
 require __DIR__ . '/../src/parametres.php';
 
 try {
@@ -72,6 +73,9 @@ try {
         'GET /api/admin/messages' => messagesRecus(),
         'POST /api/admin/messages/#' => traiterMessage($n),
         'POST /api/admin/messages/#/supprimer' => supprimerMessage($n),
+        'POST /api/mot-de-passe/oublie' => demanderLien(),
+        'POST /api/mot-de-passe/nouveau' => choisirMotDePasse(),
+        'POST /api/seances/#/visio' => mettreVisio($n),
         'GET /api/admin/resume' => resume(),
         'GET /api/admin/etudiants' => etudiants(),
         'GET /api/admin/dossiers' => dossiers(),

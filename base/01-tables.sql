@@ -203,6 +203,7 @@ CREATE TABLE IF NOT EXISTS seances (
   creneau_id BIGINT UNSIGNED NOT NULL,
   format ENUM('en_ligne','presentiel') NOT NULL DEFAULT 'en_ligne',
   message TEXT NULL COMMENT 'Mot de l''étudiant avec sa demande',
+  lien_visio VARCHAR(500) NULL DEFAULT NULL COMMENT 'Lien donné par le mentor',
   prix DECIMAL(8,2) NOT NULL COMMENT 'En DH, copié de l''offre à la réservation',
   statut ENUM('demandee','confirmee','refusee','annulee','terminee') NOT NULL DEFAULT 'demandee',
   annulee_par BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'Utilisateur qui a annulé',

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { appeler, dateServeur, type Seance } from "@/lib/serveur";
 import { CHAMP } from "./Acces";
@@ -25,15 +26,22 @@ const lieu = (s: Seance) => (s.format === "en_ligne" ? "En ligne" : ["En présen
 const montant = (s: Seance) => (s.prix ? `${s.prix} DH` : "Gratuit");
 
 function Ligne({ s, vu, remplacer }: { s: Seance; vu: "etudiant" | "mentor"; remplacer: (s: Seance[]) => void }) {
+  const router = useRouter();
   const [annule, setAnnule] = useState(false);
+  const [visio, setVisio] = useState<string>();
   const [motif, setMotif] = useState("");
   const [occupe, setOccupe] = useState(false);
   const autre = vu === "mentor" ? { nom: s.etudiant, photo: s.etudiant_photo } : { nom: s.mentor, photo: s.mentor_photo };
   const agir = async (chemin: string, corps: object, mot: string) => {
     setOccupe(true);
     try {
-      remplacer(await appeler<Seance[]>(`seances/${s.id}/${chemin}`, corps));
+      const l = await appeler<Seance[]>(`seances/${s.id}/${chemin}`, corps);
+      remplacer(l);
       annoncer(mot);
+      // Séance acceptée : on passe directement à la conversation avec l’étudiant.
+      const c = l.find((x) => x.id === s.id)?.conversation;
+      if (chemin === "reponse" && c && (corps as { decision: string }).decision === "accepter") router.push(`/espace-mentor/messages?c=${c}`);
+      setVisio(undefined);
     } catch (e) {
       annoncer((e as Error).message);
     }
@@ -65,6 +73,31 @@ function Ligne({ s, vu, remplacer }: { s: Seance; vu: "etudiant" | "mentor"; rem
           {(s.statut === "confirmee" || (s.statut === "demandee" && vu === "etudiant")) && !annule && <Bouton style="contour" onClick={() => setAnnule(true)} className="px-4 py-[11px]">Annuler</Bouton>}
         </div>
       </div>
+ {s.statut === "confirmee" && s.format === "en_ligne" && (
+        <div className="flex flex-col gap-3 rounded-[14px] bg-page p-4">
+          {s.visio && visio === undefined ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <a href={s.visio} target="_blank" rel="noopener noreferrer" className="rounded-full bg-corail px-5 py-[12px] text-[15px]/[20px] font-semibold text-white hover:bg-brique">Rejoindre la visio</a>
+              <span translate="no" className="text-[13px]/[18px] text-doux">{new URL(s.visio).host}</span>
+              {vu === "mentor" && <Bouton style="contour" onClick={() => setVisio(s.visio ?? "")} className="px-4 py-[11px]">Changer le lien</Bouton>}
+            </div>
+          ) : vu === "etudiant" ? (
+            <p className="text-[14px]/[20px] text-doux">Ton mentor ajoutera ici le lien de la visio.</p>
+          ) : (
+            <form onSubmit={(e) => { e.preventDefault(); void agir("visio", { lien: visio ?? "" }, visio?.trim() ? "Lien ajouté, l’étudiant est prévenu." : "Lien retiré."); }} className="flex flex-col gap-2">
+              <label className="flex flex-col gap-[6px] text-[14px]/[19px] font-semibold">
+                Lien de la visio
+                <input value={visio ?? ""} maxLength={500} inputMode="url" onChange={(e) => setVisio(e.target.value)} placeholder="https://meet.google.com/abc-defg-hij" className={CHAMP} />
+              </label>
+              <div className="flex flex-wrap items-center gap-2">
+                <Bouton type="submit" disabled={occupe || (!s.visio && !visio?.trim())} className="px-4 py-[11px] disabled:opacity-50">Enregistrer le lien</Bouton>
+                {s.visio && <Bouton style="contour" onClick={() => setVisio(undefined)} className="px-4 py-[11px]">Annuler</Bouton>}
+                <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" className="px-1 text-[14px]/[19px] font-semibold text-brique underline underline-offset-2">Créer un lien Google Meet</a>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
       {annule && (
         <div className="flex flex-col gap-3 rounded-[14px] bg-sable p-4">
           <label className="flex flex-col gap-[6px] text-[14px]/[19px] font-semibold">

@@ -45,7 +45,7 @@ export function Liste({ nom, options, cle, valeur, invite }: { nom: string; opti
 type Role = "etudiant" | "mentor";
 
 /** Cadre commun : se connecter ou créer un compte. Le choix étudiant ou mentor se fait seulement à la création du compte. */
-function Cadre({ page, role = "etudiant", titre, intro, children }: { page?: "connexion" | "inscription"; role?: Role; titre: string; intro: string; children: ReactNode }) {
+export function Cadre({ page, role = "etudiant", titre, intro, children }: { page?: "connexion" | "inscription"; role?: Role; titre: string; intro: string; children: ReactNode }) {
   const onglet = (p: "connexion" | "inscription", nom: string) => (
     <Link href={`/${p}`} aria-current={p === page ? "page" : undefined} className={`flex-1 rounded-full px-5 py-[10px] text-center whitespace-nowrap text-[14px]/[19px] font-semibold ${p === page ? "bg-white" : "text-doux hover:text-prune"}`}>
       {nom}
@@ -116,7 +116,7 @@ function MotDePasse({ nom, valeur, changer, aide, erreur }: { nom: string; valeu
 
 function MotDePasseOublie() {
   return (
-    <Link href="/contact" className="self-start text-[14px]/[19px] font-semibold text-brique underline underline-offset-2">
+    <Link href={SERVEUR ? "/mot-de-passe" : "/contact"} className="self-start text-[14px]/[19px] font-semibold text-brique underline underline-offset-2">
       Mot de passe oublié ?
     </Link>
   );

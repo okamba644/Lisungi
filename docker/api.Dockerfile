@@ -13,3 +13,5 @@ WORKDIR /app
 COPY api ./
 RUN mkdir -p /donnees && chown www-data:www-data /donnees && chmod 700 /donnees
 VOLUME /donnees
+# Met la base a niveau, puis demarre le serveur.
+CMD ["sh", "-c", "php maj-base.php && exec php-fpm"]

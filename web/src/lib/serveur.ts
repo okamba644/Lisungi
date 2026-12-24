@@ -26,7 +26,7 @@ export type EtudiantResume = {
   au_maroc_depuis: number | null; profil_complet: number; actif: number; inscrit_le: string;
 };
 export type Seance = {
-  id: number; statut: "demandee" | "confirmee" | "refusee" | "annulee" | "terminee"; format: "en_ligne" | "presentiel"; message: string | null; motif: string | null; prix: number;
+  id: number; statut: "demandee" | "confirmee" | "refusee" | "annulee" | "terminee"; format: "en_ligne" | "presentiel"; message: string | null; visio: string | null; conversation: number | null; motif: string | null; prix: number;
   debut: string; fin: string; demandee_le: string; intitule: string; ville: string | null; lieu: string | null;
   etudiant_id: number; mentor_slug: string; etudiant: string; etudiant_photo: string | null; mentor: string; mentor_photo: string | null;
 };
