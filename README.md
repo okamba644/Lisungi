@@ -91,7 +91,7 @@ Pour le voir sur un téléphone du même Wi-Fi : `npm run telephone`, puis ouvre
 - l'admin : étudiants, mentors (ajouter, modifier, bloquer, supprimer) et séances ;
 - le mot de passe oublié, par un lien envoyé par e-mail ;
 - les loisirs : les offres de langues, d'instruments et de loisirs des mentors ;
-- la messagerie privée, chiffrée dans la base (la clé est dans le volume `donnees_api` : sauvegarder les deux volumes) ;
+- la messagerie privée, avec photos, fichiers et notes vocales, chiffrée (la clé est dans le volume `donnees_api` : sauvegarder les deux volumes) ;
 - le formulaire de contact, reçu dans l'admin et par e-mail ;
 - les paramètres du compte et la langue (français, anglais).
 

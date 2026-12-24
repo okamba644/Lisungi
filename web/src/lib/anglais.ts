@@ -1,5 +1,6 @@
 /** Le site est écrit en français. Ici, chaque texte et sa version anglaise. Un texte absent reste en français. */
 export const TEXTES: Record<string, string> = {
+  "Je viens du Congo-Brazzaville. Je suis arrivé au Maroc il y a 7 ans, pour le lycée, et j’y ai obtenu mon baccalauréat français. J’ai ensuite eu ma licence en sciences mathématiques et informatique (SMI). Aujourd’hui, je suis en 5e année d’école d’ingénieurs, spécialité administration des réseaux. J’ai créé Lisungi pour que chaque nouvel étudiant trouve vite quelqu’un sur qui compter.": "I come from Congo-Brazzaville. I arrived in Morocco 7 years ago, for high school, and earned my French baccalaureate here. I then got my bachelor’s degree in mathematics and computer science (SMI). Today I am in my 5th year of engineering school, specialising in network administration. I created Lisungi so that every new student quickly finds someone they can count on.",
   "Ton message…": "Your message…",
   "Avec nos mentors": "With our mentors",
   "Momentanément indisponible": "Temporarily unavailable",
@@ -262,7 +263,6 @@ export const TEXTES: Record<string, string> = {
   "Notre vision": "Our vision",
   "Que chaque étudiant trouve, dès son arrivée, quelqu’un pour le conseiller, l’aider dans ses cours et lui faire découvrir autre chose que les études.": "That every student finds, from day one, someone to advise them, help them with their courses and show them there is more to life than studying.",
   "D’où est venue l’idée": "Where the idea came from",
-  "Je viens du Congo-Brazzaville. Je suis arrivé au Maroc il y a 7 ans, pour le lycée. J’y ai obtenu mon baccalauréat français, puis j’ai commencé mes études d’ingénieur : je suis aujourd’hui en 5e année d’ingénierie des systèmes informatiques. J’ai créé Lisungi pour que chaque nouvel étudiant trouve vite quelqu’un sur qui compter.": "I come from Congo-Brazzaville. I arrived in Morocco 7 years ago, for high school. I earned my French baccalaureate here, then started engineering school: I am now in my 5th year of computer systems engineering. I created Lisungi so that every new student quickly finds someone they can count on.",
   "Fondateur de Lisungi": "Founder of Lisungi",
   "Réserver une séance": "Book a session",
   "Tableau de bord": "Dashboard",

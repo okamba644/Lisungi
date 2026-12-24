@@ -43,10 +43,7 @@ export default function Page() {
         <div className="flex flex-col gap-4 px-5 py-7 lg:gap-5 lg:px-12 lg:py-14">
           <h2 className={TITRE}>D’où est venue l’idée</h2>
           <p className="text-[16px]/[25px] lg:text-[18px]/[28px]">
-            Je viens du Congo-Brazzaville. Je suis arrivé au Maroc il y a 7 ans, pour le lycée. J’y ai obtenu mon
-            baccalauréat français, puis j’ai commencé mes études d’ingénieur : je suis aujourd’hui en 5e année d’ingénierie
-            des systèmes informatiques. J’ai imaginé Lisungi pour que ceux qui arrivent rencontrent ceux qui connaissent déjà
-            le chemin.
+            Je viens du Congo-Brazzaville. Je suis arrivé au Maroc il y a 7 ans, pour le lycée, et j’y ai obtenu mon baccalauréat français. J’ai ensuite eu ma licence en sciences mathématiques et informatique (SMI). Aujourd’hui, je suis en 5e année d’école d’ingénieurs, spécialité administration des réseaux. J’ai créé Lisungi pour que chaque nouvel étudiant trouve vite quelqu’un sur qui compter.
           </p>
           <p className="flex flex-col">
             <strong className="text-[17px]/[23px]">Grâce Caleb Okamba</strong>
