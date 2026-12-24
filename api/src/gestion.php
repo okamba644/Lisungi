@@ -84,8 +84,10 @@ function effacer(array $u): void
     if (ligne('SELECT s.id FROM seances s JOIN offres o ON o.id = s.offre_id WHERE s.etudiant_id = ? OR o.mentor_id = ? LIMIT 1', [$u['id'], $u['id']]))
         throw new Refus(409, 'Ce compte a des séances : on garde leur trace et leurs factures. Il peut être bloqué, mais pas supprimé.');
     $diplomes = array_column(sql('SELECT x.chemin FROM diplomes x JOIN dossiers_mentors d ON d.id = x.dossier_id WHERE d.utilisateur_id = ?', [$u['id']])->fetchAll(), 'chemin');
+    $pieces = piecesDe((int) $u['id']);
     sql('DELETE FROM utilisateurs WHERE id = ?', [$u['id']]);
     sql('DELETE FROM tentatives_connexion WHERE email = ?', [$u['email']]);
     foreach ($diplomes as $c) @unlink((getenv('DOSSIER_DONNEES') ?: '/donnees') . '/diplomes/' . basename($c));
+    foreach ($pieces as $c) @unlink(rangement() . '/' . basename($c));
     retirerPhoto($u['photo']);
 }

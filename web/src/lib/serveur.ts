@@ -35,11 +35,12 @@ export type CompteGere = {
   id: number; role: "etudiant" | "mentor"; prenom: string; nom: string; email: string; photo: string | null; nationalite: string | null; filiere: string | null;
   ville: string | null; au_maroc_depuis: number | null; actif: number; dossier: number | null; formation: string | null; description: string | null; statut: Statut | null;
 };
+export type Piece = { id: number; type: "fichier" | "image" | "audio"; nom: string; taille: number; duree: number | null };
 export type Conversation = {
   id: number; nom: string; photo: string | null; filiere: string | null; actif: boolean; en_ligne: boolean; le: string | null; non_lus: number;
-  dernier: { moi: boolean; texte: string } | null;
+  dernier: { moi: boolean; texte: string; piece: Piece["type"] | null } | null;
 };
-export type MessageRecu = { id: number; moi: boolean; texte: string; le: string };
+export type MessageRecu = { id: number; moi: boolean; texte: string; le: string; piece: Piece | null };
 export type DossierResume = { id: number; compte: number; actif: number; nom: string; photo: string | null; formation: string; statut: Statut; envoye_le: string };
 export type DossierComplet = {
   id: number; compte: number; actif: number; prenom: string; nom: string; photo: string | null; email: string; nationalite: string; au_maroc_depuis: number; formation: string; description: string;

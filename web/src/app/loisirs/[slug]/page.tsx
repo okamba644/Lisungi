@@ -1,23 +1,18 @@
 import type { Metadata } from "next";
 import Image from "@/components/Image";
 import { notFound } from "next/navigation";
-import { ActionAVenir } from "@/components/ActionAVenir";
+import { CreneauIndisponible } from "@/components/CreneauIndisponible";
 import { Bouton, EnTetePage, Etiquette } from "@/components/ui";
 import { listerActivites, trouverActivite } from "@/lib/api";
-import { LoisirsReel } from "@/components/LoisirsReel";
 import { dateCourte } from "@/lib/format";
-import { SERVEUR } from "@/lib/serveur";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  // Les vraies activités s’ouvrent sur le profil du mentor : ici, une seule page qui renvoie au catalogue.
-  if (SERVEUR) return [{ slug: "activite" }];
   return (await listerActivites()).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  if (SERVEUR) return { title: "Loisirs & langues" };
   const a = await trouverActivite((await params).slug);
   return { title: a?.nom, description: a?.resume };
 }
@@ -32,7 +27,6 @@ function Info({ nom, valeur }: { nom: string; valeur: string }) {
 }
 
 export default async function PageActivite({ params }: Props) {
-  if (SERVEUR) return <div className="contenu py-10"><LoisirsReel /></div>;
   const a = await trouverActivite((await params).slug);
   if (!a) notFound();
   return (
@@ -63,9 +57,7 @@ export default async function PageActivite({ params }: Props) {
             <Info nom="Prochain créneau" valeur={`${dateCourte(a.creneau.date)} · ${a.creneau.heure}`} />
             <Info nom="Durée" valeur="1 heure · Heure du Maroc" />
           </dl>
-          <ActionAVenir className="self-start p-[11px]" message="Créneau choisi.">
-            {"Choisir ce créneau  →"}
-          </ActionAVenir>
+          <CreneauIndisponible className="self-start p-[11px]" />
         </section>
       </div>
     </div>

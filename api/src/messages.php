@@ -60,14 +60,14 @@ function mesConversations(): never
     $u = correspondant();
     $moi = $u['role'] === 'mentor' ? 'c.mentor_id' : 'c.etudiant_id';
     $autre = $u['role'] === 'mentor' ? 'c.etudiant_id' : 'c.mentor_id';
-    $l = sql("SELECT c.id, CONCAT(a.prenom, ' ', a.nom) AS nom, a.photo, a.filiere, a.actif, a.vu_le > NOW() - INTERVAL 2 MINUTE AS en_ligne, c.dernier_message_le AS le, m.texte, m.auteur_id,
+    $l = sql("SELECT c.id, CONCAT(a.prenom, ' ', a.nom) AS nom, a.photo, a.filiere, a.actif, a.vu_le > NOW() - INTERVAL 2 MINUTE AS en_ligne, c.dernier_message_le AS le, m.texte, m.auteur_id, (SELECT p.type FROM pieces_jointes p WHERE p.message_id = m.id LIMIT 1) AS piece,
                      (SELECT COUNT(*) FROM messages n WHERE n.conversation_id = c.id AND n.auteur_id <> ? AND n.lu_le IS NULL) AS non_lus
                 FROM conversations c JOIN utilisateurs a ON a.id = $autre
                 LEFT JOIN messages m ON m.id = (SELECT MAX(x.id) FROM messages x WHERE x.conversation_id = c.id)
                WHERE $moi = ? ORDER BY COALESCE(c.dernier_message_le, c.created_at) DESC LIMIT 200", [$u['id'], $u['id']])->fetchAll();
     repondre(array_map(fn($c) => [
         'id' => $c['id'], 'nom' => $c['nom'], 'photo' => $c['photo'], 'filiere' => $c['filiere'], 'actif' => (bool) $c['actif'], 'en_ligne' => (bool) $c['en_ligne'], 'le' => $c['le'], 'non_lus' => $c['non_lus'],
-        'dernier' => $c['texte'] === null ? null : ['moi' => $c['auteur_id'] === $u['id'], 'texte' => mb_substr(dechiffrer($c['texte'], $c['id'], $c['auteur_id']), 0, 120)],
+        'dernier' => $c['texte'] === null ? null : ['moi' => $c['auteur_id'] === $u['id'], 'piece' => $c['piece'], 'texte' => mb_substr(dechiffrer($c['texte'], $c['id'], $c['auteur_id']), 0, 120)],
     ], $l));
 }
 
@@ -97,8 +97,14 @@ function lireConversation(int $id): never
     $l = array_reverse(sql('SELECT id, auteur_id, texte, created_at FROM messages WHERE conversation_id = ? AND id > ? ORDER BY id DESC LIMIT 200', [$c['id'], $apres])->fetchAll());
     if (sql('UPDATE messages SET lu_le = NOW() WHERE conversation_id = ? AND auteur_id <> ? AND lu_le IS NULL', [$c['id'], $u['id']])->rowCount())
         sql("UPDATE notifications SET lue_le = NOW() WHERE utilisateur_id = ? AND type = 'message' AND lue_le IS NULL AND lien = ?", [$u['id'], lienConversation($u['role'], $c['id'])]);
+    $pieces = [];
+    if ($l) foreach (sql('SELECT p.id, p.message_id, p.type, p.nom, p.taille_octets AS taille, p.duree FROM pieces_jointes p JOIN messages m ON m.id = p.message_id WHERE m.conversation_id = ? AND m.id >= ?', [$c['id'], $l[0]['id']])->fetchAll() as $p) $pieces[$p['message_id']] = $p;
     repondre([
-        'messages' => array_map(fn($m) => ['id' => $m['id'], 'moi' => $m['auteur_id'] === $u['id'], 'texte' => dechiffrer($m['texte'], $c['id'], $m['auteur_id']), 'le' => $m['created_at']], $l),
+        'messages' => array_map(function ($m) use ($u, $c, $pieces) {
+            $p = $pieces[$m['id']] ?? null;
+            if ($p) $p = ['id' => $p['id'], 'type' => $p['type'], 'nom' => dechiffrer($p['nom'], $c['id'], $m['auteur_id']), 'taille' => $p['taille'], 'duree' => $p['duree']];
+            return ['id' => $m['id'], 'moi' => $m['auteur_id'] === $u['id'], 'texte' => dechiffrer($m['texte'], $c['id'], $m['auteur_id']), 'le' => $m['created_at'], 'piece' => $p];
+        }, $l),
         'vu' => (int) ligne('SELECT COALESCE(MAX(id), 0) AS n FROM messages WHERE conversation_id = ? AND auteur_id = ? AND lu_le IS NOT NULL', [$c['id'], $u['id']])['n'],
     ]);
 }
@@ -128,17 +134,24 @@ function ecrire(int $id): never
     $u = correspondant();
     $c = maConversation($id, $u);
     $texte = (string) texte('texte', 'Message', 2000);
+    repondre(['id' => envoyerMessage($u, $c, $texte)], 201);
+}
+
+/** Enregistre le message et prévient l'autre personne. « avec » ajoute un fichier dans la même opération. */
+function envoyerMessage(array $u, array $c, string $texte, ?callable $avec = null): int
+{
     if (ligne('SELECT COUNT(*) AS n FROM messages WHERE auteur_id = ? AND created_at > NOW() - INTERVAL 1 MINUTE', [$u['id']])['n'] >= 20) throw new Refus(429, 'Tu écris trop vite. Attends une minute.');
     $a = ligne('SELECT id, role, prenom, email, actif, avis_messages, vu_le > NOW() - INTERVAL 5 MINUTE AS present FROM utilisateurs WHERE id = ?', [$u['role'] === 'mentor' ? $c['etudiant_id'] : $c['mentor_id']]);
     if (!$a['actif']) throw new Refus(409, 'Cette personne n’est plus sur Lisungi.');
     $lien = lienConversation($a['role'], $c['id']);
     $deja = ligne("SELECT id FROM notifications WHERE utilisateur_id = ? AND type = 'message' AND lue_le IS NULL AND lien = ?", [$a['id'], $lien]);
-    $nouveau = ensemble(function () use ($u, $c, $a, $texte, $lien, $deja): int {
+    $nouveau = ensemble(function () use ($u, $c, $a, $texte, $lien, $deja, $avec): int {
         $n = deposer($c['id'], $u['id'], $texte);
+        if ($avec) $avec($n);
         // Une seule notification par conversation tant qu'elle n'est pas lue. Jamais le texte du message.
         if (!$deja) notifier($a['id'], 'message', 'Nouveau message', "{$u['prenom']} {$u['nom']} t’a écrit.", $lien);
         return $n;
     });
     if (!$deja && !$a['present'] && $a['avis_messages']) courrier($a['email'], 'seance', ['titre' => 'Tu as un nouveau message', 'prenom' => $a['prenom'], 'texte' => "{$u['prenom']} {$u['nom']} t’a écrit sur Lisungi. Connecte-toi pour lire son message."]);
-    repondre(['id' => $nouveau], 201);
+    return $nouveau;
 }

@@ -23,7 +23,8 @@ export type Mentor = {
 
 /** Ce que montre une carte de l’annuaire. Un vrai mentor peut ne pas encore avoir de photo, de ville ou d’offre. */
 export type MentorAnnuaire = Pick<Mentor, "slug" | "nom" | "prenom" | "etudes" | "filiere" | "pays" | "ville" | "anneesAuMaroc" | "resume" | "matieres" | "typesAide"> & {
-  photo?: string; tarif: number | null; creneaux?: Creneau[]; dispo?: string; lien?: string;
+  /** Présentation complète et description des cours, pour la recherche. */
+  texte?: string; photo?: string; tarif: number | null; creneaux?: Creneau[]; dispo?: string; lien?: string;
 };
 
 export type Activite = {

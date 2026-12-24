@@ -276,6 +276,22 @@ CREATE TABLE IF NOT EXISTS messages (
   CONSTRAINT messages_auteur_fk FOREIGN KEY (auteur_id) REFERENCES utilisateurs (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Fichiers, photos et notes vocales du chat.
+CREATE TABLE IF NOT EXISTS pieces_jointes (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  message_id BIGINT UNSIGNED NOT NULL,
+  type ENUM('fichier','image','audio') NOT NULL,
+  nom TEXT NOT NULL COMMENT 'Chiffré, comme les messages',
+  chemin CHAR(32) NOT NULL COMMENT 'Fichier chiffré dans /donnees/pieces',
+  type_mime VARCHAR(100) NOT NULL,
+  taille_octets BIGINT UNSIGNED NOT NULL,
+  duree SMALLINT UNSIGNED NULL DEFAULT NULL COMMENT 'En secondes, pour une note vocale',
+  created_at DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY pieces_message_index (message_id),
+  CONSTRAINT pieces_message_fk FOREIGN KEY (message_id) REFERENCES messages (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS notifications (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   utilisateur_id BIGINT UNSIGNED NOT NULL COMMENT 'Celui qui la reçoit',

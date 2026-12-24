@@ -8,6 +8,7 @@ import { annoncer } from "./Annonce";
 import { DecisionDossier } from "./DecisionDossier";
 import { Avatar, CARTE, CadreEspace, TITRE_CARTE } from "./Espace";
 import { JOURS } from "./FormulaireOffre";
+import { Graphiques } from "./Graphiques";
 import { Icone } from "./Icones";
 import { useSession } from "./Session";
 import { Attente, useDonnees } from "./donnees";
@@ -82,6 +83,7 @@ export function ResumeReel() {
       ) : (
         <Attente erreur={erreur} />
       )}
+      <Graphiques />
       {dossiers && (
         <section className={CARTE}>
           <h2 className={TITRE_CARTE}>Mentors à valider</h2>

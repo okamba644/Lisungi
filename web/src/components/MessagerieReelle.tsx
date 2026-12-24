@@ -7,9 +7,11 @@ import { Avatar, CadreEspace, Pastille } from "./Espace";
 import { Icone } from "./Icones";
 import { useSession } from "./Session";
 import { Attente } from "./donnees";
+import { Enregistreur, PieceJointe, alleger } from "./PieceJointe";
 import { useMenuEtudiant, useMenuMentor } from "./menus";
 import { Bouton } from "./ui";
 
+const APERCU = { image: "Photo", audio: "Note vocale", fichier: "Fichier" };
 const heure = (le: string) => le.slice(11, 16);
 const jour = (le: string) => new Date(le.replace(" ", "T")).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 
@@ -91,7 +93,7 @@ export function MessagerieReelle({ role }: { role: "etudiant" | "mentor" }) {
                         </span>
                         <span className="flex items-center justify-between gap-2">
                           <span className={`truncate text-[13px]/[18px] ${c.non_lus && c.id !== actif ? "font-semibold" : "text-doux"}`}>
-                            {c.dernier ? <>{c.dernier.moi && <span>Toi : </span>}<span translate="no">{c.dernier.texte}</span></> : "Nouvelle conversation"}
+                            {c.dernier ? <>{c.dernier.moi && <span>Toi : </span>}{c.dernier.piece ? <span>{APERCU[c.dernier.piece]}</span> : <span translate="no">{c.dernier.texte}</span>}</> : "Nouvelle conversation"}
                           </span>
                           {c.non_lus > 0 && c.id !== actif && <Pastille>{c.non_lus}</Pastille>}
                         </span>
@@ -121,6 +123,7 @@ function Discussion({ c, fermer, relire }: { c: Conversation; fermer: () => void
   const [texte, setTexte] = useState("");
   const [erreur, setErreur] = useState("");
   const [occupe, setOccupe] = useState(false);
+  const [micro, setMicro] = useState(false);
   const bas = useRef<HTMLDivElement>(null);
   const dernier = useRef(0);
   const enCours = useRef(false);
@@ -168,6 +171,27 @@ function Discussion({ c, fermer, relire }: { c: Conversation; fermer: () => void
     setOccupe(false);
   };
 
+  const joindre = async (f: File | Blob, nom: string, duree?: number) => {
+    setErreur("");
+    if (f.size > 10 * 1024 * 1024) return setErreur("Ce fichier est trop lourd : 10 Mo maximum.");
+    setOccupe(true);
+    try {
+      const d = new FormData();
+      d.set("fichier", f, nom);
+      if (duree) {
+        d.set("vocal", "1");
+        d.set("duree", String(duree));
+      }
+      await appeler(`conversations/${c.id}/fichiers`, d);
+      setMicro(false);
+      await lire();
+      relire();
+    } catch (e) {
+      setErreur((e as Error).message);
+    }
+    setOccupe(false);
+  };
+
   return (
     <section aria-label={`Discussion avec ${c.nom}`} className="flex min-w-0 flex-1 flex-col">
       <header className="flex items-center gap-[11px] border-b border-ligne px-4 py-3">
@@ -187,15 +211,36 @@ function Discussion({ c, fermer, relire }: { c: Conversation; fermer: () => void
           <div key={m.id} className="contents">
             {jour(m.le) !== (i ? jour(messages[i - 1].le) : "") && <p className="py-2 text-center text-[12px]/[16px] font-semibold text-doux first-letter:uppercase">{jour(m.le)}</p>}
             <div className={`flex max-w-[82%] flex-col gap-[3px] pb-1 lg:max-w-[66%] ${m.moi ? "items-end self-end" : "items-start self-start"}`}>
-              <p translate="no" className={`max-w-full rounded-[18px] px-[14px] py-[10px] text-[15px]/[21px] break-words whitespace-pre-line ${m.moi ? "rounded-br-[5px] bg-prune text-white" : "rounded-bl-[5px] border border-ligne bg-white"}`}>{m.texte}</p>
+              {m.piece ? <PieceJointe p={m.piece} moi={m.moi} /> : <p translate="no" className={`max-w-full rounded-[18px] px-[14px] py-[10px] text-[15px]/[21px] break-words whitespace-pre-line ${m.moi ? "rounded-br-[5px] bg-prune text-white" : "rounded-bl-[5px] border border-ligne bg-white"}`}>{m.texte}</p>}
               <span className="px-1 text-[12px]/[16px] font-medium text-doux">{m.moi && m.id === vu ? `${heure(m.le)} · Vu` : heure(m.le)}</span>
             </div>
           </div>
         ))}
       </div>
       {erreur && <p role="alert" className="border-t border-ligne bg-rose px-4 py-2 text-[14px]/[20px] font-semibold text-brique">{erreur}</p>}
-      {c.actif ? (
-        <form onSubmit={(e: FormEvent) => { e.preventDefault(); void envoyer(); }} className="flex items-end gap-2 border-t border-ligne p-3">
+      {c.actif && micro ? <Enregistreur occupe={occupe} fermer={() => setMicro(false)} envoyer={(son, duree) => void joindre(son, "note", duree)} /> : c.actif ? (
+        <form onSubmit={(e: FormEvent) => { e.preventDefault(); void envoyer(); }} className="flex items-end gap-[6px] border-t border-ligne p-3">
+          <label title="Joindre un fichier" className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-brique hover:bg-rose has-focus-visible:outline-2 has-focus-visible:outline-corail">
+            <svg viewBox="0 0 20 20" width="22" height="22" fill="none" aria-hidden><path d="M16 9.5L10.2 15.3A3.7 3.7 0 0 1 5 10.1L11 4.1A2.5 2.5 0 0 1 14.5 7.6L8.6 13.5A1.2 1.2 0 0 1 6.9 11.8L12.2 6.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <input
+              type="file"
+              aria-label="Joindre un fichier"
+              disabled={occupe}
+              accept="image/jpeg,image/png,image/webp,.pdf,.docx,.xlsx,.pptx,.txt"
+              className="sr-only"
+              onChange={async (e) => {
+                const champ = e.currentTarget;
+                const f = champ.files?.[0];
+                if (!f) return;
+                const pret = await alleger(f);
+                champ.value = "";
+                void joindre(pret, pret.name);
+              }}
+            />
+          </label>
+          <button type="button" title="Note vocale" aria-label="Enregistrer une note vocale" disabled={occupe} onClick={() => { setErreur(""); setMicro(true); }} className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-brique hover:bg-rose">
+            <svg viewBox="0 0 20 20" width="22" height="22" fill="none" aria-hidden><path d="M10 3A2.3 2.3 0 0 1 12.3 5.3V9.7A2.3 2.3 0 0 1 7.7 9.7V5.3A2.3 2.3 0 0 1 10 3ZM5 9.5A5 5 0 0 0 15 9.5M10 14.5V17M7.5 17H12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
           <textarea
             value={texte}
             rows={Math.min(4, texte.split("\n").length)}
@@ -208,7 +253,7 @@ function Discussion({ c, fermer, relire }: { c: Conversation; fermer: () => void
                 void envoyer();
               }
             }}
-            placeholder="Écris ton message…"
+            placeholder="Ton message…"
             aria-label="Ton message"
             className="min-w-0 flex-1 resize-none rounded-[22px] bg-page px-4 py-[11px] text-[16px]/[22px] placeholder:text-doux"
           />

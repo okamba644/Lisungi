@@ -75,3 +75,26 @@ function diplome(int $id): never
     readfile($f);
     exit;
 }
+
+/** Les chiffres des graphiques du résumé. Les semaines commencent le lundi. */
+function graphiques(): never
+{
+    exiger('admin');
+    $lundi = strtotime('monday this week');
+    $semaines = fn(int $de, int $a) => array_map(fn($i) => date('Y-m-d', strtotime(($i < 0 ? $i : "+$i") . ' week', $lundi)), range($de, $a));
+    $parSemaine = function (string $requete, array $jours) {
+        $r = [];
+        foreach (sql($requete, [$jours[0], date('Y-m-d', strtotime('+1 week', strtotime(end($jours))))])->fetchAll() as $l) $r[$l['lundi']] = $l;
+        return $r;
+    };
+    $s1 = $semaines(-7, 0);
+    $i = $parSemaine("SELECT DATE(created_at) - INTERVAL WEEKDAY(created_at) DAY AS lundi, CAST(SUM(role = 'etudiant') AS SIGNED) AS etudiants, CAST(SUM(role = 'mentor') AS SIGNED) AS mentors FROM utilisateurs WHERE role <> 'admin' AND created_at >= ? AND created_at < ? GROUP BY lundi", $s1);
+    $s2 = $semaines(-4, 3);
+    $s = $parSemaine("SELECT DATE(c.debut) - INTERVAL WEEKDAY(c.debut) DAY AS lundi, COUNT(*) AS n FROM seances s JOIN creneaux c ON c.id = s.creneau_id WHERE s.statut IN ('confirmee', 'terminee') AND c.debut >= ? AND c.debut < ? GROUP BY lundi", $s2);
+    repondre([
+        'inscriptions' => array_map(fn($j) => ['lundi' => $j, 'etudiants' => (int) ($i[$j]['etudiants'] ?? 0), 'mentors' => (int) ($i[$j]['mentors'] ?? 0)], $s1),
+        'seances' => array_map(fn($j) => ['lundi' => $j, 'n' => (int) ($s[$j]['n'] ?? 0)], $s2),
+        'filieres' => sql("SELECT filiere AS nom, COUNT(*) AS n FROM utilisateurs WHERE role = 'etudiant' AND filiere IS NOT NULL GROUP BY filiere ORDER BY n DESC, filiere")->fetchAll(),
+        'statuts' => sql('SELECT statut AS nom, COUNT(*) AS n FROM seances GROUP BY statut')->fetchAll(),
+    ]);
+}

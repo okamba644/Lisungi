@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { correspondFiliere, correspondRecherche } from "@/lib/filieres";
 import type { MentorAnnuaire } from "@/lib/types";
 import { FILIERES, PAYS, VILLES } from "./Acces";
 import { CarteMentor } from "./CarteMentor";
@@ -12,7 +13,6 @@ const TRIS = ["Pertinence", "Prix croissant", "Prix décroissant"] as const;
 const VIDE = { pays: "", ville: "", filiere: "", aide: "" };
 
 const uniques = (v: string[]) => [...new Set(v)].sort((a, b) => a.localeCompare(b, "fr"));
-const simplifier = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 function Filtre({ nom, tous, valeur, options, onChange, accent }: {
   nom: string;
@@ -52,16 +52,16 @@ export function Annuaire({ mentors, paysInitial = "", villeInitiale = "" }: { me
   const changer = (cle: keyof typeof VIDE) => (v: string) => setF((avant) => ({ ...avant, [cle]: v }));
 
   const resultats = useMemo(() => {
-    const q = simplifier(recherche.trim());
     const liste = mentors.filter(
       (m) =>
         (!f.pays || m.pays === f.pays) &&
         (!f.ville || m.ville === f.ville) &&
-        (!f.filiere || m.filiere === f.filiere) &&
+        (!f.filiere || correspondFiliere(m, f.filiere)) &&
         (!f.aide || m.typesAide.includes(f.aide)) &&
-        (!q || simplifier([m.nom, m.etudes, m.resume, m.filiere, ...m.matieres].join(" ")).includes(q)),
+        correspondRecherche(m, recherche),
     );
-    if (tri === "Pertinence") return liste;
+    // Ceux de la filière d’abord, puis ceux dont le profil en parle.
+    if (tri === "Pertinence") return f.filiere ? liste.sort((a, b) => correspondFiliere(b, f.filiere) - correspondFiliere(a, f.filiere)) : liste;
     // Ceux qui n’ont pas encore de tarif restent à la fin.
     return liste.sort((a, b) => (a.tarif === null || b.tarif === null ? Number(a.tarif === null) - Number(b.tarif === null) : tri === "Prix croissant" ? a.tarif - b.tarif : b.tarif - a.tarif));
   }, [mentors, f, recherche, tri]);

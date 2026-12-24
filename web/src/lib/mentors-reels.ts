@@ -33,6 +33,7 @@ export const versAnnuaire = (f: Fiche): MentorAnnuaire => ({
   ville: f.ville ?? "",
   anneesAuMaroc: new Date().getFullYear() - f.au_maroc_depuis,
   resume: f.description.length > 140 ? `${f.description.slice(0, 137).trimEnd()}…` : f.description,
+  texte: [f.description, ...f.offres.map((o) => o.description)].join(" \n "),
   matieres: f.offres.map((o) => o.intitule),
   typesAide: [...new Set(f.offres.map((o) => CATEGORIES[o.categorie]))],
   tarif: f.offres.length ? Math.min(...f.offres.map((o) => o.tarif)) : null,

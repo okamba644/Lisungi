@@ -23,7 +23,8 @@ export default async function PageLoisirs() {
         </div>
       </section>
       <div className="contenu flex flex-col gap-4 py-[22px] lg:py-[30px]">
-        {SERVEUR ? <LoisirsReel /> : <CatalogueLoisirs activites={await listerActivites()} />}
+        {SERVEUR && <LoisirsReel />}
+        <CatalogueLoisirs activites={await listerActivites()} />
       </div>
     </>
   );
