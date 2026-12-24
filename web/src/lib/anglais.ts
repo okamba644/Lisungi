@@ -1,5 +1,10 @@
 /** Le site est écrit en français. Ici, chaque texte et sa version anglaise. Un texte absent reste en français. */
 export const TEXTES: Record<string, string> = {
+  "De toute l’Afrique, vers le Maroc.": "From all over Africa to Morocco.",
+  "Globe : un avion relie chaque pays d’Afrique au Maroc": "Globe: a plane links each African country to Morocco",
+  "Pays précédent": "Previous country",
+  "Pays suivant": "Next country",
+  "Reprendre le défilement": "Resume",
   "Chiffre d’affaires": "Revenue",
   "Aucun cours accepté pour l’instant.": "No accepted courses yet.",
   "Ce mois-ci": "This month",

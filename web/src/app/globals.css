@@ -68,6 +68,8 @@
 /* ---------- Mouvement ----------
    Tout est coupé si la personne a demandé moins d’animations dans son appareil. */
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes pays-entre { from { opacity: 0; transform: translateX(46px) rotate(2deg); } }
+  .pays-entre { animation: pays-entre 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   html {
     scroll-behavior: smooth;
   }

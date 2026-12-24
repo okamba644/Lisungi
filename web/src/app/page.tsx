@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Apparait, Avion, Mots, Questions, Rideau } from "@/components/Animations";
+import { Globe } from "@/components/Globe";
 import { Icone } from "@/components/Icones";
 import Image from "@/components/Image";
 import { Bouton } from "@/components/ui";
@@ -57,6 +58,7 @@ export default function Accueil() {
         </section>
       </div>
 
+      <Globe />
 
       <section className="contenu flex flex-col gap-[26px] pt-[46px] pb-10 lg:gap-9 lg:pt-[84px] lg:pb-20">
         <Apparait><h2 className="titre text-[32px]/[37px] lg:text-[50px]/[54px]">Comment ça marche ?</h2></Apparait>
