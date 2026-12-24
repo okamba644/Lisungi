@@ -11,17 +11,32 @@ export type CompteServeur = {
   role: "etudiant" | "mentor" | "admin";
   photo: string | null;
   espace: string;
+  ville: string | null;
+  filiere: string | null;
+  langue: "fr" | "en" | "ar";
+  avis_messages: boolean;
+  avis_seances: boolean;
   statut: Statut | null;
   motif: string | null;
   avis: { id: number; titre: string; texte: string; type: "message" | "seance" | "annulation" | "facture" | "dossier"; lien: string; nouveau: boolean; le: string }[];
 };
 export type EtudiantResume = {
   id: number; prenom: string; nom: string; photo: string | null; email: string; nationalite: string | null; filiere: string | null; ville: string | null;
-  au_maroc_depuis: number | null; profil_complet: number; inscrit_le: string;
+  au_maroc_depuis: number | null; profil_complet: number; actif: number; inscrit_le: string;
 };
-export type DossierResume = { id: number; nom: string; photo: string | null; formation: string; statut: Statut; envoye_le: string };
+export type Seance = {
+  id: number; statut: "demandee" | "confirmee" | "refusee" | "annulee" | "terminee"; format: "en_ligne" | "presentiel"; message: string | null; motif: string | null; prix: number;
+  debut: string; fin: string; demandee_le: string; intitule: string; ville: string | null; lieu: string | null;
+  etudiant: string; etudiant_photo: string | null; mentor: string; mentor_photo: string | null;
+};
+/** Un étudiant ou un mentor, tel que le super admin le gère. */
+export type CompteGere = {
+  id: number; role: "etudiant" | "mentor"; prenom: string; nom: string; email: string; photo: string | null; nationalite: string | null; filiere: string | null;
+  ville: string | null; au_maroc_depuis: number | null; actif: number; dossier: number | null; formation: string | null; description: string | null; statut: Statut | null;
+};
+export type DossierResume = { id: number; compte: number; actif: number; nom: string; photo: string | null; formation: string; statut: Statut; envoye_le: string };
 export type DossierComplet = {
-  id: number; prenom: string; nom: string; photo: string | null; email: string; nationalite: string; au_maroc_depuis: number; formation: string; description: string;
+  id: number; compte: number; actif: number; prenom: string; nom: string; photo: string | null; email: string; nationalite: string; au_maroc_depuis: number; formation: string; description: string;
   statut: Statut; motif_refus: string | null; envoye_le: string; langues: string[];
   disponibilites: { jour: number; de: string; a: string }[]; diplomes: { id: number; nom: string; taille: number }[];
 };

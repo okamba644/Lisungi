@@ -4,6 +4,7 @@ import { PiedDePage } from "@/components/PiedDePage";
 import { Annonces } from "@/components/Annonce";
 import { Session } from "@/components/Session";
 import { Navigation } from "@/components/Navigation";
+import { Traduction } from "@/components/Traduction";
 import "./globals.css";
 
 const inter = localFont({ src: "../fonts/inter-latin-wght-normal.woff2", variable: "--font-inter", weight: "100 900" });
@@ -21,13 +22,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${inter.variable} ${bricolage.variable}`}>
+    <html lang="fr" className={`${inter.variable} ${bricolage.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Évite de montrer un instant la page en français quand l’anglais est choisi. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("lisungi-langue")==="en"){var h=document.documentElement;h.classList.add("attend-langue");setTimeout(function(){h.classList.remove("attend-langue")},2000)}}catch(e){}` }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <Session>
           <Navigation />
           <main className="flex-1">{children}</main>
           <PiedDePage />
           <Annonces />
+          <Traduction />
         </Session>
       </body>
     </html>

@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { CATEGORIES, DUREES, type Fiche, type OffreReelle } from "@/lib/mentors-reels";
 import { appeler } from "@/lib/serveur";
-import { CHAMP, Champ, Liste } from "./Acces";
+import { CHAMP, Champ, Liste, VILLES } from "./Acces";
 import { MENU_REEL } from "./AccueilMentor";
 import { annoncer } from "./Annonce";
 import { CadreEspace } from "./Espace";
@@ -12,7 +12,6 @@ import { BLOC, CHOIX, ETAT, LANGUES, Plusieurs, TITRE } from "./FormulaireOffre"
 import { Attente, useDonnees } from "./donnees";
 import { Bouton } from "./ui";
 
-export const VILLES = ["Rabat", "Casablanca", "Fès", "Marrakech", "Autre ville"];
 const CHOIX_FORMAT = [
   { cle: "en_ligne", nom: "En ligne", texte: "Par appel vidéo" },
   { cle: "presentiel", nom: "En présentiel", texte: "Dans ta ville" },
@@ -73,7 +72,7 @@ function Formulaire({ f, offre: o }: { f: Fiche; offre?: OffreReelle }) {
           <span className="text-[14px]/[19px] font-semibold">Description</span>
           <textarea name="description" required maxLength={2000} defaultValue={o?.description} placeholder="Ce que l’étudiant va apprendre, et comment se passe une séance" className={`${CHAMP.replace("h-[47px]", "h-[110px]")} resize-none py-3`} />
         </label>
-        <Plusieurs nom="Langue du cours" cle="langues[]" options={LANGUES} depart={o?.langues ?? f.langues.slice(0, 1)} />
+        <Plusieurs nom="Langue du cours" cle="langues[]" options={LANGUES} depart={o?.langues ?? (f.langues.length ? f.langues.slice(0, 1) : ["Français"])} />
       </section>
 
       <section className={BLOC}>

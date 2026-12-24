@@ -20,7 +20,7 @@ async function preparer(fichier: File): Promise<Blob> {
   return new Promise((oui, non) => toile.toBlob((b) => (b ? oui(b) : non(new Error("photo"))), "image/jpeg", 0.88));
 }
 
-export function PhotoProfil({ actuelle, changer }: { actuelle?: string; changer: (photo: Blob | undefined) => void }) {
+export function PhotoProfil({ actuelle, changer, facultative }: { actuelle?: string; facultative?: boolean; changer: (photo: Blob | undefined) => void }) {
   const [apercu, setApercu] = useState<string>();
   const [erreur, setErreur] = useState(false);
   useEffect(() => () => { if (apercu) URL.revokeObjectURL(apercu); }, [apercu]);
@@ -53,7 +53,7 @@ export function PhotoProfil({ actuelle, changer }: { actuelle?: string; changer:
         <span className="text-[13px]/[18px] text-doux">Un portrait net, où on voit bien ton visage. Les étudiants la verront.</span>
         {erreur && <span role="alert" className="text-[13px]/[18px] font-semibold text-brique">Cette photo ne s’ouvre pas. Choisis une image JPEG ou PNG.</span>}
       </span>
-      <input type="file" required={!visible} accept="image/jpeg,image/png,image/webp" aria-label="Photo de profil" className="sr-only" onChange={(e) => void choisir(e.currentTarget)} />
+      <input type="file" required={!visible && !facultative} accept="image/jpeg,image/png,image/webp" aria-label="Photo de profil" className="sr-only" onChange={(e) => void choisir(e.currentTarget)} />
     </label>
   );
 }

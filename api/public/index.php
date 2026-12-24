@@ -9,6 +9,9 @@ require __DIR__ . '/../src/courrier.php';
 require __DIR__ . '/../src/comptes.php';
 require __DIR__ . '/../src/mentors.php';
 require __DIR__ . '/../src/admin.php';
+require __DIR__ . '/../src/gestion.php';
+require __DIR__ . '/../src/seances.php';
+require __DIR__ . '/../src/parametres.php';
 
 try {
     $methode = $_SERVER['REQUEST_METHOD'];
@@ -43,6 +46,22 @@ try {
         'POST /api/mentor/offres' => garderOffre(),
         'POST /api/mentor/offres/#' => garderOffre($n),
         'POST /api/mentor/offres/#/retirer' => retirerOffre($n),
+        'POST /api/parametres/profil' => changerProfil(),
+        'POST /api/parametres/mot-de-passe' => changerMotDePasse(),
+        'POST /api/parametres/avis' => changerAvis(),
+        'POST /api/parametres/langue' => changerLangue(),
+        'POST /api/parametres/supprimer' => supprimerMonCompte(),
+        'GET /api/admin/comptes/#' => lireCompte($n),
+        'POST /api/admin/comptes' => garderCompte(),
+        'POST /api/admin/comptes/#' => garderCompte($n),
+        'POST /api/admin/comptes/#/actif' => bloquerCompte($n),
+        'POST /api/admin/comptes/#/supprimer' => supprimerCompte($n),
+        'GET /api/offres/#/creneaux' => creneauxOffre($n),
+        'GET /api/seances' => mesSeances(connecte()),
+        'POST /api/seances' => reserver(),
+        'POST /api/seances/#/reponse' => repondreDemande($n),
+        'POST /api/seances/#/annuler' => annulerSeance($n),
+        'GET /api/admin/seances' => toutesLesSeances(),
         'GET /api/admin/resume' => resume(),
         'GET /api/admin/etudiants' => etudiants(),
         'GET /api/admin/dossiers' => dossiers(),

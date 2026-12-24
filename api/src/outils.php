@@ -123,10 +123,17 @@ function ouvrirSession(): void
     session_start();
 }
 
-function entrer(int $id): void
+/** Change avec le mot de passe : les appareils déjà connectés sont alors déconnectés. */
+function marque(?string $hache): string
+{
+    return substr(hash('sha256', (string) $hache), 0, 20);
+}
+
+function entrer(int $id, ?string $hache): void
 {
     session_regenerate_id(true);
     $_SESSION['id'] = $id;
+    $_SESSION['marque'] = marque($hache);
 }
 
 function sortir(): void
@@ -141,12 +148,13 @@ function moi(): ?array
 {
     if (empty($_SESSION['id'])) return null;
     $u = ligne(
-        'SELECT u.id, u.role, u.prenom, u.nom, u.email, u.photo, u.profil_complet, d.statut, d.motif_refus
+        'SELECT u.id, u.role, u.prenom, u.nom, u.email, u.photo, u.profil_complet, u.mot_de_passe, u.nationalite, u.filiere, u.ville, u.langue, u.avis_messages, u.avis_seances, d.statut, d.motif_refus
            FROM utilisateurs u LEFT JOIN dossiers_mentors d ON d.utilisateur_id = u.id
           WHERE u.id = ? AND u.actif = 1',
         [$_SESSION['id']],
     );
-    return $u && enAttente($u) ? null : $u;
+    if (!$u || enAttente($u) || !hash_equals(marque($u['mot_de_passe']), (string) ($_SESSION['marque'] ?? ''))) return null;
+    return $u;
 }
 
 /** Un mentor dont le dossier est en vérification n'est jamais connecté. */
@@ -184,6 +192,7 @@ function compte(?array $u): ?array
     $avis = sql('SELECT id, type, titre, texte, lien, lue_le IS NULL AS nouveau, created_at FROM notifications WHERE utilisateur_id = ? ORDER BY id DESC LIMIT 20', [$u['id']])->fetchAll();
     return [
         'prenom' => $u['prenom'], 'nom' => $u['nom'], 'email' => $u['email'], 'role' => $u['role'], 'photo' => $u['photo'],
+        'ville' => $u['ville'], 'filiere' => $u['filiere'], 'langue' => $u['langue'], 'avis_messages' => (bool) $u['avis_messages'], 'avis_seances' => (bool) $u['avis_seances'],
         'espace' => espace($u), 'statut' => $u['statut'], 'motif' => $u['motif_refus'],
         'avis' => array_map(fn($a) => ['id' => (int) $a['id'], 'titre' => $a['titre'], 'texte' => $a['texte'], 'type' => $a['type'], 'lien' => $a['lien'] ?? espace($u), 'nouveau' => (bool) $a['nouveau'], 'le' => $a['created_at']], $avis),
     ];

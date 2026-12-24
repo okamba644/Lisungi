@@ -85,11 +85,15 @@ Pour le voir sur un téléphone du même Wi-Fi : `npm run telephone`, puis ouvre
 
 - créer un compte étudiant ou mentor, se connecter, se déconnecter ;
 - envoyer un dossier de mentor avec ses diplômes ; le valider ou le refuser ;
-- les espaces fermés selon le rôle, et les notifications de dossier.
+- les espaces fermés selon le rôle, les notifications et les e-mails ;
+- l'annuaire, le profil et les offres des mentors ;
+- la réservation d'une séance : demande, réponse du mentor, annulation ;
+- l'admin : étudiants, mentors (ajouter, modifier, bloquer, supprimer) et séances ;
+- les paramètres du compte et la langue (français, anglais).
 
 ## Pas encore réel
 
 - la connexion avec Google et le mot de passe oublié ;
-- la messagerie, les offres, la réservation et le paiement ;
-- les paramètres du compte et le formulaire de contact ;
-- l'annuaire et les loisirs : ce sont encore des mentors et des activités d'exemple.
+- la messagerie, le paiement et les factures ;
+- le formulaire de contact ;
+- les loisirs : ce sont encore des activités d'exemple.

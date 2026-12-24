@@ -19,7 +19,7 @@ export const prix = (tarif: number) => (tarif ? `${tarif} DH / h` : "Gratuit");
 export const joursDe = (f: Fiche) => f.disponibilites.map((d) => JOURS[d.jour - 1]);
 export const heuresDe = (f: Fiche) => (f.disponibilites[0] ? `${f.disponibilites[0].de}–${f.disponibilites[0].a}` : "");
 /** Il manque quoi pour que le profil donne envie ? */
-export const profilPret = (f: Fiche) => Boolean(f.photo && f.ville);
+export const profilPret = (f: Fiche) => Boolean(f.photo && f.ville && f.disponibilites.length);
 
 export const versAnnuaire = (f: Fiche): MentorAnnuaire => ({
   slug: f.slug,

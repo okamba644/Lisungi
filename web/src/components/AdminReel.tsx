@@ -11,10 +11,11 @@ import { Icone } from "./Icones";
 import { Attente, useDonnees } from "./donnees";
 import { Bouton, Etiquette } from "./ui";
 
-const MENU = [
+export const MENU_ADMIN_REEL = [
   { href: "/admin", nom: "Résumé" },
   { href: "/admin/etudiants", nom: "Étudiants" },
   { href: "/admin/mentors", nom: "Mentors" },
+  { href: "/admin/seances", nom: "Séances" },
 ];
 const STATUTS: Record<Statut, { nom: string; ton: "sable" | "rose" | "contour" }> = {
   a_valider: { nom: "À valider", ton: "sable" },
@@ -36,8 +37,9 @@ function ListeDossiers({ dossiers, vide }: { dossiers: DossierResume[]; vide: st
               <p className="text-[13px]/[18px] font-medium text-doux">{`Reçu le ${dateServeur(d.envoye_le)}`}</p>
             </div>
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <Etiquette ton={STATUTS[d.statut].ton}>{STATUTS[d.statut].nom}</Etiquette>
+          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+            <Etiquette ton={d.actif ? STATUTS[d.statut].ton : "sable"}>{d.actif ? STATUTS[d.statut].nom : "Bloqué"}</Etiquette>
+            {d.statut !== "a_valider" && <Bouton href={`/admin/compte?id=${d.compte}`} style="contour" className="px-4 py-[11px]">Modifier</Bouton>}
             <Bouton href={`/admin/dossier?id=${d.id}`} style={d.statut === "a_valider" ? "plein" : "contour"} className="px-4 py-[11px]">Voir le dossier</Bouton>
           </div>
         </li>
@@ -51,7 +53,7 @@ export function ResumeReel() {
   const { donnees: dossiers } = useDonnees<DossierResume[]>("admin/dossiers");
   const n = r?.a_valider ?? 0;
   return (
-    <CadreEspace titre="Super admin" menu={MENU} actif="Résumé">
+    <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Résumé">
       <section className="flex flex-col gap-[9px] rounded-[18px] bg-prune p-[18px] text-white">
         <Etiquette ton="sable" taille="px-[10px] py-[5px]">SUPER ADMIN</Etiquette>
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Toute l’activité.</h1>
@@ -62,7 +64,7 @@ export function ResumeReel() {
       </section>
       {r ? (
         <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-          {[{ n: r.etudiants, nom: "Étudiants", lien: "/admin/etudiants" }, { n: r.mentors, nom: "Mentors validés", lien: "/admin/mentors?voir=traites" }, { n: r.a_valider, nom: "Dossiers à traiter", lien: "/admin/mentors" }, { n: r.seances, nom: "Séances", lien: "" }].map((i) => (
+          {[{ n: r.etudiants, nom: "Étudiants", lien: "/admin/etudiants" }, { n: r.mentors, nom: "Mentors validés", lien: "/admin/mentors?voir=traites" }, { n: r.a_valider, nom: "Dossiers à traiter", lien: "/admin/mentors" }, { n: r.seances, nom: "Séances", lien: "/admin/seances" }].map((i) => (
             <li key={i.nom} className={`relative flex flex-col gap-1 rounded-[14px] border border-ligne bg-white p-[14px] ${i.lien ? "hover:border-saumon hover:bg-page" : ""}`}>
               <span className="text-[13px]/[18px] font-semibold text-doux">{i.lien ? <Link href={i.lien} className="after:absolute after:inset-0">{i.nom}</Link> : i.nom}</span>
               <span className="titre text-[32px]/[36px]">{i.n}</span>
@@ -92,10 +94,11 @@ export function DossiersReel() {
     { nom: "Déjà traités", lien: "/admin/mentors?voir=traites", n: finis.length, actif: traites },
   ];
   return (
-    <CadreEspace titre="Super admin" menu={MENU} actif="Mentors">
+    <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Mentors">
       <header className="flex flex-col gap-2">
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Dossiers des mentors.</h1>
         <p className="text-[15px]/[21px] text-doux lg:text-[17px]/[23px]">Chaque personne qui s’inscrit comme mentor arrive ici. Son espace s’ouvre quand tu valides.</p>
+        <Bouton href="/admin/compte?role=mentor" className="mt-1 self-start px-5 py-[13px]">Ajouter un mentor</Bouton>
       </header>
       {donnees ? (
         <>
@@ -126,10 +129,11 @@ export function EtudiantsReel() {
   const cherche = simplifier(q.trim());
   const vus = donnees?.filter((e) => simplifier([e.prenom, e.nom, e.email, e.nationalite, e.filiere, e.ville].join(" ")).includes(cherche)) ?? [];
   return (
-    <CadreEspace titre="Super admin" menu={MENU} actif="Étudiants">
+    <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Étudiants">
       <header className="flex flex-col gap-2">
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Les étudiants.</h1>
         <p className="text-[15px]/[21px] text-doux lg:text-[17px]/[23px]">Toutes les personnes inscrites comme étudiant, les plus récentes en premier.</p>
+        <Bouton href="/admin/compte?role=etudiant" className="mt-1 self-start px-5 py-[13px]">Ajouter un étudiant</Bouton>
       </header>
       {donnees ? (
         <>
@@ -153,8 +157,10 @@ export function EtudiantsReel() {
                         <p className="text-[13px]/[18px] font-medium text-doux">{`Inscrit le ${dateServeur(e.inscrit_le)}`}</p>
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-[6px] lg:max-w-[46%] lg:justify-end">
+                    <div className="flex flex-wrap items-center gap-[6px] lg:max-w-[54%] lg:justify-end">
                       {e.profil_complet ? [e.nationalite, e.filiere, e.ville].filter(Boolean).map((x) => <span key={x} className="rounded-full bg-rose px-[10px] py-[6px] text-[12px]/[16px] font-semibold break-words text-brique">{x}</span>) : <Etiquette ton="sable">Profil pas terminé</Etiquette>}
+                      {!e.actif && <Etiquette ton="sable">Bloqué</Etiquette>}
+                      <Bouton href={`/admin/compte?id=${e.id}`} style="contour" className="px-4 py-[9px]">Modifier</Bouton>
                     </div>
                   </li>
                 );
@@ -176,23 +182,26 @@ export function DossierReel() {
   const { donnees: d, erreur, remplacer } = useDonnees<DossierComplet>(/^\d+$/.test(id) ? `admin/dossiers/${id}` : null);
   if (!d)
     return (
-      <CadreEspace titre="Super admin" menu={MENU} actif="Mentors">
+      <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Mentors">
         <Attente erreur={/^\d+$/.test(id) ? erreur : "Choisis un dossier dans la liste."} />
         <Bouton href="/admin/mentors" style="carre" className="self-start px-[14px] py-[11px]">{"←  Retour aux dossiers"}</Bouton>
       </CadreEspace>
     );
   const infos = [
     { nom: "Nationalité", valeur: d.nationalite },
-    { nom: "Au Maroc depuis", valeur: d.au_maroc_depuis === 2018 ? "Avant 2019" : String(d.au_maroc_depuis) },
+    { nom: "Au Maroc depuis", valeur: String(d.au_maroc_depuis) },
     { nom: "Formation", valeur: d.formation },
-    { nom: "Langues parlées", valeur: d.langues.join(", ") },
+    { nom: "Langues parlées", valeur: d.langues.join(", ") || "Pas encore choisies" },
     { nom: "Jours disponibles", valeur: d.disponibilites.map((x) => JOURS[x.jour - 1]).join(" ") },
     { nom: "Horaires", valeur: d.disponibilites[0] ? `${d.disponibilites[0].de}–${d.disponibilites[0].a}` : "" },
     { nom: "Adresse e-mail", valeur: d.email },
   ];
   return (
-    <CadreEspace titre="Super admin" menu={MENU} actif="Mentors">
-      <Bouton href="/admin/mentors" style="carre" className="self-start px-[14px] py-[11px]">{"←  Retour aux dossiers"}</Bouton>
+    <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Mentors">
+      <div className="flex flex-wrap gap-2">
+        <Bouton href="/admin/mentors" style="carre" className="px-[14px] py-[11px]">{"←  Retour aux dossiers"}</Bouton>
+        <Bouton href={`/admin/compte?id=${d.compte}`} style="carre" className="px-[14px] py-[11px]">Modifier ce mentor</Bouton>
+      </div>
       <header className="flex items-center gap-4">
         <Avatar nom={d.prenom} photo={d.photo ?? undefined} taille={76} />
         <div className="flex min-w-0 flex-col items-start gap-1">

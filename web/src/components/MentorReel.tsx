@@ -6,7 +6,7 @@ import { annees } from "@/lib/format";
 import { AnnuaireDepuisAdresse } from "./AnnuaireDepuisAdresse";
 import { Avatar } from "./Espace";
 import { Icone } from "./Icones";
-import { useSession } from "./Session";
+import { ReserverReel } from "./ReserverReel";
 import { Attente, useDonnees } from "./donnees";
 import { Bouton, Etiquette } from "./ui";
 
@@ -24,7 +24,6 @@ export function MentorReel() {
   const m = useSearchParams().get("m") ?? "";
   const connu = /^[a-z0-9-]+$/.test(m);
   const { donnees: f, erreur } = useDonnees<Fiche>(connu ? `mentors/${m}` : null);
-  const { compte } = useSession();
   return (
     <div className="contenu pb-[30px] lg:pb-12">
       <div className="py-3 lg:py-5">
@@ -56,6 +55,11 @@ export function MentorReel() {
               </div>
             </section>
             <section className={BLOC}>
+              <h2 className="titre text-[23px]/[31px]">Ses disponibilités</h2>
+              {f.disponibilites.length > 0 && <div className="flex flex-wrap gap-[6px]">{joursDe(f).map((j) => <Etiquette key={j}>{j}</Etiquette>)}</div>}
+              <p className="text-[15px]/[21px] text-doux">{f.disponibilites.length ? `${heuresDe(f)}, heure du Maroc` : "Pas encore d’horaires."}</p>
+            </section>
+            <section className={BLOC}>
               <h2 className="titre text-[23px]/[31px]">Ses cours</h2>
               {f.offres.length === 0 && <p className="text-[15px]/[23px] text-doux">{`${f.prenom} prépare ses premières offres. Reviens bientôt !`}</p>}
               <ul className="flex flex-col">
@@ -73,14 +77,7 @@ export function MentorReel() {
               </ul>
             </section>
           </div>
-          <aside className="flex flex-col gap-3 rounded-[18px] border border-ligne bg-white p-[18px] lg:w-[340px] lg:shrink-0 lg:p-6">
-            <h2 className="titre text-[25px]/[30px]">Ses disponibilités</h2>
-            <div className="flex flex-wrap gap-[6px]">{joursDe(f).map((j) => <Etiquette key={j}>{j}</Etiquette>)}</div>
-            <p className="text-[17px]/[23px] font-bold">{heuresDe(f)}</p>
-            <p className="text-[13px]/[18px] text-doux">Heure du Maroc.</p>
-            <p className="rounded-[12px] bg-sable p-3 text-[14px]/[20px] font-medium">La réservation en ligne arrive bientôt.</p>
-            {compte?.role === "mentor" && `${compte.prenom} ${compte.nom}` === `${f.prenom} ${f.nom}` && <Bouton href="/espace-mentor/profil" style="contour" className="justify-center px-4 py-[11px]">Modifier mon profil</Bouton>}
-          </aside>
+          <ReserverReel f={f} />
         </div>
       )}
     </div>

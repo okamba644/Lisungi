@@ -14,7 +14,7 @@ function resume(): never
 function dossiers(): never
 {
     exiger('admin');
-    repondre(sql("SELECT d.id, CONCAT(u.prenom, ' ', u.nom) AS nom, u.photo, d.formation, d.statut, d.envoye_le
+    repondre(sql("SELECT d.id, u.id AS compte, u.actif, CONCAT(u.prenom, ' ', u.nom) AS nom, u.photo, d.formation, d.statut, d.envoye_le
                     FROM dossiers_mentors d JOIN utilisateurs u ON u.id = d.utilisateur_id
                    ORDER BY d.statut = 'a_valider' DESC, d.envoye_le DESC LIMIT 200")->fetchAll());
 }
@@ -22,14 +22,14 @@ function dossiers(): never
 function etudiants(): never
 {
     exiger('admin');
-    repondre(sql("SELECT id, prenom, nom, photo, email, nationalite, filiere, ville, au_maroc_depuis, profil_complet, created_at AS inscrit_le
+    repondre(sql("SELECT id, prenom, nom, photo, email, nationalite, filiere, ville, au_maroc_depuis, profil_complet, actif, created_at AS inscrit_le
                     FROM utilisateurs WHERE role = 'etudiant' ORDER BY id DESC LIMIT 1000")->fetchAll());
 }
 
 function dossier(int $id): never
 {
     exiger('admin');
-    $d = ligne('SELECT d.id, d.utilisateur_id, d.formation, d.description, d.statut, d.motif_refus, d.envoye_le, u.prenom, u.nom, u.photo, u.email, u.nationalite, u.au_maroc_depuis
+    $d = ligne('SELECT d.id, d.utilisateur_id, u.id AS compte, u.actif, d.formation, d.description, d.statut, d.motif_refus, d.envoye_le, u.prenom, u.nom, u.photo, u.email, u.nationalite, u.au_maroc_depuis
                   FROM dossiers_mentors d JOIN utilisateurs u ON u.id = d.utilisateur_id WHERE d.id = ?', [$id]) ?? throw new Refus(404, 'Ce dossier n’existe pas.');
     $mentor = $d['utilisateur_id'];
     unset($d['utilisateur_id']);

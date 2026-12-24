@@ -3,8 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { joursDe, type Fiche } from "@/lib/mentors-reels";
-import { VILLES } from "./OffreReel";
-import { CHAMP, Champ, Liste } from "./Acces";
+import { CHAMP, Champ, Liste, VILLES } from "./Acces";
 import { MENU_REEL } from "./AccueilMentor";
 import { annoncer } from "./Annonce";
 import { CadreEspace } from "./Espace";
@@ -48,7 +47,7 @@ export function ProfilMentor() {
           </section>
           <section id="horaires" className={`${BLOC} scroll-mt-4`}>
             <h2 className={TITRE}>Langues et horaires</h2>
-            <Plusieurs cle="langues[]" nom="Langues parlées" options={LANGUES} depart={f.langues} />
+            <Plusieurs cle="langues[]" nom="Langues parlées" options={LANGUES} depart={f.langues.length ? f.langues : ["Français"]} />
             <Plusieurs cle="jours[]" nom="Jours disponibles" options={JOURS} depart={joursDe(f)} />
             <div className="grid grid-cols-2 gap-4">
               <Champ nom="De" cle="de" type="time" valeur={f.disponibilites[0]?.de ?? "17:00"} requis />

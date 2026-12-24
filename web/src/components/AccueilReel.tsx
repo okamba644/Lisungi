@@ -1,17 +1,13 @@
 "use client";
 
-import { CARTE, CadreEspace, TITRE_CARTE, type LienEspace } from "./Espace";
+import { CadreEspace, type LienEspace } from "./Espace";
+import { MesSeances } from "./Seances";
 import { useSession } from "./Session";
 import { Bouton, Etiquette } from "./ui";
 
 const TEXTES = {
   etudiant: {
-    titre: "Espace étudiant", sceau: "TON ESPACE ÉTUDIANT", accroche: "Ton compte est prêt. Trouve un mentor pour commencer.", bouton: "Trouver un mentor", lien: "/mentors",
-    vides: [
-      { nom: "Mes cours en ce moment", texte: "Tu n’es inscrit à aucun cours pour l’instant." },
-      { nom: "Mes conversations", texte: "Tes échanges avec tes mentors apparaîtront ici." },
-      { nom: "Facturation", texte: "Tu n’as aucune facture." },
-    ],
+    titre: "Espace étudiant", sceau: "TON ESPACE ÉTUDIANT", accroche: "Trouve un mentor et réserve ta séance.", bouton: "Trouver un mentor", lien: "/mentors",
   },
 };
 
@@ -28,12 +24,7 @@ export function AccueilReel({ role }: { role: "etudiant" }) {
         <p className="text-[15px]/[20px] text-doux lg:text-[17px]/[23px]">{t.accroche}</p>
         {t.lien && <Bouton href={t.lien} className="mt-1 justify-center px-5 py-[13px] text-[15px]/[19px]! lg:self-start">{t.bouton}</Bouton>}
       </section>
-      {t.vides.map((v) => (
-        <section key={v.nom} className={CARTE}>
-          <h2 className={TITRE_CARTE}>{v.nom}</h2>
-          <p className="text-[15px]/[22px] text-doux">{v.texte}</p>
-        </section>
-      ))}
+      <MesSeances vu="etudiant" />
     </CadreEspace>
   );
 }

@@ -5,12 +5,10 @@ const VILLES = ['Rabat', 'Casablanca', 'Fès', 'Marrakech', 'Autre ville'];
 const JOURS = ['Lun.' => 1, 'Mar.' => 2, 'Mer.' => 3, 'Jeu.' => 4, 'Ven.' => 5, 'Sam.' => 6, 'Dim.' => 7];
 const TYPES_DIPLOME = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 
-/** « Avant 2019 » est gardé comme 2018. */
 function arrivee(): int
 {
     $v = (string) texte('au_maroc_depuis', 'Au Maroc depuis', 20);
-    if ($v === 'Avant 2019') return 2018;
-    return preg_match('/^20\d\d$/', $v) && (int) $v <= (int) date('Y') ? (int) $v : throw new Refus(422, 'Choisis l’année de ton arrivée au Maroc.');
+    return preg_match('/^\d{4}$/', $v) && (int) $v >= 1950 && (int) $v <= (int) date('Y') ? (int) $v : throw new Refus(422, 'Choisis l’année de ton arrivée au Maroc.');
 }
 
 function politique(): void
@@ -42,7 +40,7 @@ function seConnecter(): never
     sql('DELETE FROM tentatives_connexion WHERE email = ?', [$email]);
     if (enAttente($u)) throw new Refus(403, 'Ton dossier est en cours de vérification. Tu pourras te connecter dès qu’il est accepté : on te prévient par e-mail.');
     sql('UPDATE utilisateurs SET vu_le = NOW() WHERE id = ?', [$u['id']]);
-    entrer((int) $u['id']);
+    entrer((int) $u['id'], $u['mot_de_passe']);
     repondre(['compte' => compte(moi())]);
 }
 
@@ -59,7 +57,7 @@ function sInscrire(): never
         if (($e->errorInfo[1] ?? 0) === 1062) throw new Refus(409, 'Un compte existe déjà avec cet e-mail. Connecte-toi.');
         throw $e;
     }
-    entrer((int) base()->lastInsertId());
+    entrer((int) base()->lastInsertId(), $hache);
     repondre(['compte' => compte(moi())], 201);
 }
 

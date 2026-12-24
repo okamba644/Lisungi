@@ -11,8 +11,11 @@ import { Bouton } from "./ui";
 
 export const CHAMP = "h-[47px] w-full rounded-[10px] border border-ligne bg-page px-[14px] text-[15px]/[20px] font-medium placeholder:font-normal placeholder:text-doux";
 
-export const PAYS = ["Congo-Brazzaville", "Gabon", "RDC", "Cameroun", "Côte d’Ivoire", "Sénégal", "Mali", "Guinée", "Autre pays"];
-export const ANNEES = ["2026", "2025", "2024", "2023", "2022", "2021", "2020", "2019", "Avant 2019"];
+/** Les 54 pays d’Afrique. */
+export const PAYS = ["Afrique du Sud", "Algérie", "Angola", "Bénin", "Botswana", "Burkina Faso", "Burundi", "Cameroun", "Cap-Vert", "Centrafrique", "Comores", "Congo-Brazzaville", "Côte d’Ivoire", "Djibouti", "Égypte", "Érythrée", "Eswatini", "Éthiopie", "Gabon", "Gambie", "Ghana", "Guinée", "Guinée-Bissau", "Guinée équatoriale", "Kenya", "Lesotho", "Liberia", "Libye", "Madagascar", "Malawi", "Mali", "Maroc", "Maurice", "Mauritanie", "Mozambique", "Namibie", "Niger", "Nigeria", "Ouganda", "RDC", "Rwanda", "Sao Tomé-et-Principe", "Sénégal", "Seychelles", "Sierra Leone", "Somalie", "Soudan", "Soudan du Sud", "Tanzanie", "Tchad", "Togo", "Tunisie", "Zambie", "Zimbabwe"];
+/** De cette année jusqu’à 1980. */
+export const ANNEES = Array.from({ length: new Date().getFullYear() - 1979 }, (_, i) => String(new Date().getFullYear() - i));
+export const VILLES = ["Rabat", "Casablanca", "Fès", "Marrakech", "Autre ville"];
 
 export function Champ({ nom, type = "text", exemple, aide, valeur, requis, min, cle }: { nom: string; cle?: string; type?: string; exemple?: string; aide?: string; valeur?: string; requis?: boolean; min?: number }) {
   return (
@@ -24,13 +27,14 @@ export function Champ({ nom, type = "text", exemple, aide, valeur, requis, min, 
   );
 }
 
-export function Liste({ nom, options, cle, valeur }: { nom: string; options: string[]; cle?: string; valeur?: string }) {
+export function Liste({ nom, options, cle, valeur, invite }: { nom: string; options: string[]; cle?: string; valeur?: string; invite?: string }) {
   return (
     <label className="flex flex-col gap-[6px]">
       <span className="text-[14px]/[19px] font-semibold">{nom}</span>
-      <select name={cle} defaultValue={valeur} className={CHAMP}>
-        {options.map((o) => (
-          <option key={o}>{o}</option>
+      <select name={cle} defaultValue={valeur ?? (invite ? "" : undefined)} required={Boolean(invite)} className={CHAMP}>
+        {invite && <option value="" disabled>{invite}</option>}
+        {(valeur && !options.includes(valeur) ? [valeur, ...options] : options).map((o) => (
+          <option key={o} value={o}>{o}</option>
         ))}
       </select>
     </label>
@@ -241,8 +245,8 @@ export function CompleterProfil() {
         <div className="grid gap-4 lg:grid-cols-2">
           <Champ nom="Prénom" cle="prenom" exemple="Ton prénom" valeur={google ? "Naomie" : undefined} requis />
           <Champ nom="Nom" cle="nom" exemple="Ton nom" valeur={google ? "Mavoungou" : undefined} requis />
-          <Liste nom="Nationalité" cle="nationalite" options={PAYS} />
-          <Liste nom="Au Maroc depuis" cle="au_maroc_depuis" options={ANNEES} />
+          <Liste nom="Nationalité" cle="nationalite" options={PAYS} invite="Choisis ton pays" />
+          <Liste nom="Au Maroc depuis" cle="au_maroc_depuis" options={ANNEES} invite="Choisis l’année" />
           <Champ nom="Filière" cle="filiere" exemple="Informatique" requis />
           <Liste nom="Ville au Maroc" cle="ville" options={["Rabat", "Casablanca", "Fès", "Marrakech", "Autre ville"]} />
         </div>

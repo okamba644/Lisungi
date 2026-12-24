@@ -6,6 +6,7 @@ import { CATEGORIES, FORMATS, heuresDe, joursDe, prix, profilPret, type Fiche, t
 import { annoncer } from "./Annonce";
 import { Avatar, CARTE, CadreEspace, TITRE_CARTE, type LienEspace } from "./Espace";
 import { Icone, Trajet } from "./Icones";
+import { MesSeances } from "./Seances";
 import { useSession } from "./Session";
 import { Attente, useDonnees } from "./donnees";
 import { Bouton, Etiquette } from "./ui";
@@ -118,6 +119,7 @@ export function AccueilMentor() {
         <>
           <Bienvenue f={f} />
           <Depart f={f} />
+          <MesSeances vu="mentor" />
           <section className={CARTE}>
             <div className="flex items-center justify-between gap-3">
               <h2 className={TITRE_CARTE}>Mes offres</h2>
@@ -125,20 +127,14 @@ export function AccueilMentor() {
             </div>
             {f.offres.length ? <ul className="flex flex-col">{f.offres.map((o) => <Offre key={o.id} o={o} remplacer={remplacer} />)}</ul> : <p className="text-[15px]/[22px] text-doux">Un cours, une langue, un instrument… Dis aux étudiants ce que tu peux leur apprendre.</p>}
           </section>
-          <div className="grid gap-3 lg:grid-cols-2">
-            <section className={CARTE}>
-              <div className="flex items-center justify-between gap-3">
-                <h2 className={TITRE_CARTE}>Mes horaires</h2>
-                <Bouton href="/espace-mentor/profil#horaires" style="carre" className="px-[15px] py-[11px]">Changer</Bouton>
-              </div>
-              <div className="flex flex-wrap gap-[6px]">{joursDe(f).map((j) => <Etiquette key={j}>{j}</Etiquette>)}</div>
-              <p className="text-[16px]/[22px] font-bold">{heuresDe(f)}</p>
-            </section>
-            <section className={CARTE}>
-              <h2 className={TITRE_CARTE}>Demandes et messages</h2>
-              <p className="text-[15px]/[22px] text-doux">Rien pour l’instant. Les demandes des étudiants arriveront ici dès que la réservation sera ouverte.</p>
-            </section>
-          </div>
+          <section className={CARTE}>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className={TITRE_CARTE}>Mes horaires</h2>
+              <Bouton href="/espace-mentor/profil#horaires" style="carre" className="px-[15px] py-[11px]">Changer</Bouton>
+            </div>
+            {f.disponibilites.length ? <div className="flex flex-wrap gap-[6px]">{joursDe(f).map((j) => <Etiquette key={j}>{j}</Etiquette>)}</div> : <p className="text-[15px]/[22px] text-doux">Choisis tes jours et tes heures.</p>}
+            <p className="text-[16px]/[22px] font-bold">{heuresDe(f)}</p>
+          </section>
         </>
       )}
     </CadreEspace>

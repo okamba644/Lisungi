@@ -10,6 +10,7 @@ import { Avatar } from "./Espace";
 import { annoncer } from "./Annonce";
 import { Icone } from "./Icones";
 import { useSession } from "./Session";
+import { useLangue } from "./Traduction";
 
 const LIGNE = "flex w-full items-center gap-3 rounded-[10px] px-3 py-[11px] text-left text-[15px]/[20px] font-semibold hover:bg-page";
 
@@ -19,6 +20,7 @@ export function MenuCompte({ compte: c }: { compte: Compte }) {
   const zone = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { changer } = useSession();
+  const langue = useLangue();
   const fermer = () => setOuvert(false);
 
   useFermeture(zone, ouvert, fermer);
@@ -58,7 +60,7 @@ export function MenuCompte({ compte: c }: { compte: Compte }) {
           <Link href="/parametres#langue" onClick={fermer} className={LIGNE}>
             <Icone nom="langue" className="text-corail" />
             Langue
-            <span className="ml-auto text-[14px]/[20px] font-medium text-doux">Français</span>
+            <span className="ml-auto text-[14px]/[20px] font-medium text-doux">{langue === "en" ? "English" : "Français\u200b"}</span>
           </Link>
           <Link href="/confidentialite" onClick={fermer} className={LIGNE}>
             <Icone nom="bouclier" className="text-corail" />

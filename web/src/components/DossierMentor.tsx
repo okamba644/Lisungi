@@ -32,8 +32,8 @@ export function DossierMentor() {
         <div className="grid gap-4 lg:grid-cols-2">
           <Champ nom="Prénom" cle="prenom" exemple="Ton prénom" valeur={google ? "Merveille" : undefined} requis />
           <Champ nom="Nom" cle="nom" exemple="Ton nom" valeur={google ? "Mbadinga" : undefined} requis />
-          <Liste nom="Nationalité" cle="nationalite" options={PAYS} />
-          <Liste nom="Au Maroc depuis" cle="au_maroc_depuis" options={ANNEES} />
+          <Liste nom="Nationalité" cle="nationalite" options={PAYS} invite="Choisis ton pays" />
+          <Liste nom="Au Maroc depuis" cle="au_maroc_depuis" options={ANNEES} invite="Choisis l’année" />
         </div>
       </section>
 

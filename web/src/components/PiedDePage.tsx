@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Trajet } from "./Icones";
+import { ChoixLangue } from "./Traduction";
 
 const LIENS = [
   { href: "/mentors", nom: "Mentors" },
@@ -64,6 +65,7 @@ export function PiedDePage() {
                   {l.nom}
                 </Link>
               ))}
+              <ChoixLangue />
               <span className="w-full text-[14px]/[17px] font-normal text-doux lg:w-auto lg:text-[15px]/[18px]">
                 © Lisungi · Maroc
               </span>

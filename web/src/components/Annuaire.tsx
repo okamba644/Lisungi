@@ -36,7 +36,7 @@ function Filtre({ nom, tous, valeur, options, onChange, accent }: {
         >
           <option value="">{tous}</option>
           {options.map((o) => (
-            <option key={o}>{o}</option>
+            <option key={o} value={o}>{o}</option>
           ))}
         </select>
       </span>
@@ -135,7 +135,7 @@ export function Annuaire({ mentors, paysInitial = "", villeInitiale = "" }: { me
                 className="absolute inset-0 h-full w-full appearance-none opacity-0"
               >
                 {TRIS.map((t) => (
-                  <option key={t}>{t}</option>
+                  <option key={t} value={t}>{t}</option>
                 ))}
               </select>
             </label>
