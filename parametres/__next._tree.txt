@@ -1,6 +1,6 @@
-:HL["/Lisungi/_next/static/chunks/2pq53c7z-pd17.css","style"]
+:HL["/Lisungi/_next/static/chunks/15nygjweg4kwm.css","style"]
 :HL["/Lisungi/_next/static/media/bricolage_grotesque_latin_opsz_normal-s.p.26ob20_14patt.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/Lisungi/_next/static/media/inter_latin_wght_normal-s.p.420__ss3dhcn3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"parametres","h":96,"c":"$Q2"}]]
-0:{"b":"CnkvN9QSnBGVo5dylBryR","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"DNNMfu0w4LCZ86n4imDi6","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
