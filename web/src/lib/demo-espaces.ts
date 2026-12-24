@@ -138,7 +138,8 @@ export const ADMIN = {
 export type Avis = { titre: string; texte: string; quand: string; lien: string; icone: "message" | "annule" | "facture" | "seance" | "document"; nouveau?: boolean };
 
 /** Notifications de chaque rôle. En service, elles arrivent en direct. */
-export const NOTIFICATIONS: Record<"Étudiante" | "Mentor" | "Super admin", Avis[]> = {
+export const NOTIFICATIONS: Record<Compte["role"], Avis[]> = {
+  "Étudiant": [],
   "Étudiante": [
     { titre: "Amina Ilunga t’a répondu", texte: "Oui, je suis libre mercredi à 17:00.", quand: "Il y a 5 min", lien: "/espace-etudiant/messages", icone: "message", nouveau: true },
     { titre: "Cours annulé", texte: "Orientation avec Kadi Diop, samedi 16 janvier à 10:00.", quand: "Il y a 1 h", lien: "/tableau-de-bord#cours", icone: "annule", nouveau: true },
@@ -187,7 +188,7 @@ export const DOSSIER = {
   ],
 };
 
-export type Compte = { nom: string; prenom: string; role: "Étudiante" | "Mentor" | "Super admin"; email: string; photo?: string; espace: string; avis?: Avis[] };
+export type Compte = { nom: string; prenom: string; role: "Étudiante" | "Étudiant" | "Mentor" | "Super admin"; email: string; photo?: string; espace: string; avis?: Avis[] };
 
 /** Qui est connecté, le temps des maquettes : dépend de l'espace affiché. */
 export function compteDeDemo(chemin: string): Compte | undefined {

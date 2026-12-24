@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { Compte } from "@/lib/demo-espaces";
+import { SERVEUR, appeler } from "@/lib/serveur";
 import { useFermeture } from "@/lib/fermeture";
 import { Avatar } from "./Espace";
+import { annoncer } from "./Annonce";
 import { Icone } from "./Icones";
+import { useSession } from "./Session";
 
 const LIGNE = "flex w-full items-center gap-3 rounded-[10px] px-3 py-[11px] text-left text-[15px]/[20px] font-semibold hover:bg-page";
 
@@ -13,6 +17,8 @@ const LIGNE = "flex w-full items-center gap-3 rounded-[10px] px-3 py-[11px] text
 export function MenuCompte({ compte: c }: { compte: Compte }) {
   const [ouvert, setOuvert] = useState(false);
   const zone = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const { changer } = useSession();
   const fermer = () => setOuvert(false);
 
   useFermeture(zone, ouvert, fermer);
@@ -59,7 +65,21 @@ export function MenuCompte({ compte: c }: { compte: Compte }) {
             Confidentialité
           </Link>
           <hr className="mx-3 my-1 border-ligne" />
-          <Link href="/" onClick={fermer} className={LIGNE}>
+          <Link
+            href="/"
+            onClick={async (e) => {
+              if (!SERVEUR) return fermer();
+              e.preventDefault();
+              try {
+                await appeler("deconnexion", {});
+                router.push("/");
+                changer(null);
+              } catch (erreur) {
+                annoncer((erreur as Error).message);
+              }
+            }}
+            className={LIGNE}
+          >
             <Icone nom="sortie" className="text-corail" />
             Se déconnecter
           </Link>

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ResumeReel } from "@/components/AdminReel";
+import { SERVEUR } from "@/lib/serveur";
 import type { CSSProperties } from "react";
 import { CARTE, CadreEspace, MENU_ADMIN, TITRE_CARTE } from "@/components/Espace";
 import { MentorsAValider } from "@/components/MentorsAValider";
@@ -8,6 +10,7 @@ import { ADMIN as A } from "@/lib/demo-espaces";
 export const metadata: Metadata = { title: "Super admin", robots: { index: false } };
 
 export default function Page() {
+  if (SERVEUR) return <ResumeReel />;
   const max = Math.max(...A.semaines.map((s) => s.n));
   return (
     <CadreEspace titre="Super admin" menu={MENU_ADMIN} actif="Résumé">

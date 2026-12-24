@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Bientot } from "@/components/AccueilReel";
+import { SERVEUR } from "@/lib/serveur";
 import { Suspense } from "react";
 import { Recapitulatif, RecapitulatifDepuisAdresse } from "@/components/Recapitulatif";
 import { listerMentors } from "@/lib/api";
@@ -6,6 +8,7 @@ import { listerMentors } from "@/lib/api";
 export const metadata: Metadata = { title: "Vérifie ta réservation" };
 
 export default async function PageReservation() {
+  if (SERVEUR) return <Bientot titre="Réserver une séance" />;
   const mentors = await listerMentors();
   const [m] = mentors;
   return (

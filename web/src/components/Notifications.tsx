@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { Avis } from "@/lib/demo-espaces";
+import { SERVEUR, appeler, type CompteServeur } from "@/lib/serveur";
 import { useFermeture } from "@/lib/fermeture";
 import { Pastille } from "./Espace";
 import { Icone } from "./Icones";
+import { useSession } from "./Session";
 
 const ICONES = { message: "message", annule: "croix", facture: "facture", seance: "calendrier", document: "document" } as const;
 
@@ -13,6 +15,7 @@ const ICONES = { message: "message", annule: "croix", facture: "facture", seance
 export function Notifications({ depart }: { depart: Avis[] }) {
   const [ouvert, setOuvert] = useState(false);
   const [avis, setAvis] = useState(depart);
+  const { changer } = useSession();
   const zone = useRef<HTMLDivElement>(null);
   const nouveaux = avis.filter((a) => a.nouveau).length;
   useFermeture(zone, ouvert, () => setOuvert(false));
@@ -38,12 +41,16 @@ export function Notifications({ depart }: { depart: Avis[] }) {
           <div className="flex items-center justify-between gap-3 px-3 pt-2 pb-[10px]">
             <h2 className="text-[18px]/[24px] font-bold">Notifications</h2>
             {nouveaux > 0 && (
-              <button type="button" onClick={() => setAvis(avis.map((a) => ({ ...a, nouveau: false })))} className="text-[13px]/[18px] font-semibold text-brique underline underline-offset-2">
+              <button type="button" onClick={() => {
+                setAvis(avis.map((a) => ({ ...a, nouveau: false })));
+                if (SERVEUR) appeler<{ compte: CompteServeur }>("notifications/lues", {}).then((r) => changer(r.compte)).catch(() => {});
+              }} className="text-[13px]/[18px] font-semibold text-brique underline underline-offset-2">
                 Tout marquer comme lu
               </button>
             )}
           </div>
-          <ul className="flex flex-col gap-1">
+          {avis.length === 0 && <p className="px-3 pb-3 text-[14px]/[20px] text-doux">Rien de nouveau pour l’instant.</p>}
+          <ul className="flex max-h-[60dvh] flex-col gap-1 overflow-y-auto">
             {avis.map((a) => (
               <li key={a.titre + a.texte}>
                 <Link href={a.lien} onClick={() => setOuvert(false)} className={`flex gap-3 rounded-[12px] p-3 ${a.nouveau ? "bg-page hover:bg-rose" : "hover:bg-page"}`}>

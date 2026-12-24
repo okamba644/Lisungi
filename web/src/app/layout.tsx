@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { PiedDePage } from "@/components/PiedDePage";
 import { Annonces } from "@/components/Annonce";
+import { Session } from "@/components/Session";
 import { Navigation } from "@/components/Navigation";
 import "./globals.css";
 
@@ -22,10 +23,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${inter.variable} ${bricolage.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <Navigation />
-        <main className="flex-1">{children}</main>
-        <PiedDePage />
-        <Annonces />
+        <Session>
+          <Navigation />
+          <main className="flex-1">{children}</main>
+          <PiedDePage />
+          <Annonces />
+        </Session>
       </body>
     </html>
   );

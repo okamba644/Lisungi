@@ -1,0 +1,57 @@
+import type { Avis, Compte } from "./demo-espaces";
+
+/** Vrai quand le site est servi avec le serveur PHP (Docker). Faux pour la vitrine en ligne, qui garde ses exemples. */
+export const SERVEUR = process.env.NEXT_PUBLIC_SERVEUR === "1";
+
+export type Statut = "a_valider" | "valide" | "refuse";
+export type CompteServeur = {
+  prenom: string;
+  nom: string;
+  email: string;
+  role: "etudiant" | "mentor" | "admin";
+  photo: string | null;
+  espace: string;
+  statut: Statut | null;
+  motif: string | null;
+  avis: { titre: string; texte: string; type: "message" | "seance" | "annulation" | "facture" | "dossier"; lien: string; nouveau: boolean; le: string }[];
+};
+export type DossierResume = { id: number; nom: string; formation: string; statut: Statut; envoye_le: string };
+export type DossierComplet = {
+  id: number; prenom: string; nom: string; email: string; nationalite: string; au_maroc_depuis: number; formation: string; description: string;
+  statut: Statut; motif_refus: string | null; envoye_le: string; langues: string[];
+  disponibilites: { jour: number; de: string; a: string }[]; diplomes: { id: number; nom: string; taille: number }[];
+};
+
+/** Appelle le serveur. En cas de refus, l’erreur contient un message à montrer tel quel. */
+export async function appeler<T>(chemin: string, corps?: object): Promise<T> {
+  let r: Response;
+  try {
+    r = await fetch(`/api/${chemin}`, corps === undefined ? { cache: "no-store" } : {
+      method: "POST",
+      headers: { "X-Lisungi": "1", ...(corps instanceof FormData ? {} : { "Content-Type": "application/json" }) },
+      body: corps instanceof FormData ? corps : JSON.stringify(corps),
+    });
+  } catch {
+    throw new Error("Le serveur ne répond pas. Vérifie ta connexion.");
+  }
+  const lu = await r.json().catch(() => null);
+  if (!r.ok || lu === null) throw new Error(lu?.erreur ?? (r.status === 413 ? "Tes fichiers sont trop lourds." : "Le serveur a un souci. Réessaie dans un instant."));
+  return lu as T;
+}
+
+const ICONES = { message: "message", seance: "seance", annulation: "annule", facture: "facture", dossier: "document" } as const;
+const ROLES = { etudiant: "Étudiant", mentor: "Mentor", admin: "Super admin" } as const;
+
+/** « 2027-01-10 10:00:00 » devient « 10 janvier à 10:00 ». */
+export const dateServeur = (le: string) => new Date(le.replace(" ", "T")).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+
+/** Compte du serveur, sous la forme attendue par la barre du haut. */
+export const versCompte = (c: CompteServeur): Compte => ({
+  prenom: c.prenom || "Mon compte",
+  nom: c.nom,
+  role: ROLES[c.role],
+  email: c.email,
+  photo: c.photo ?? undefined,
+  espace: c.espace,
+  avis: c.avis.map((a): Avis => ({ titre: a.titre, texte: a.texte, quand: dateServeur(a.le), lien: a.lien, icone: ICONES[a.type], nouveau: a.nouveau })),
+});

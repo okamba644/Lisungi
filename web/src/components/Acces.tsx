@@ -4,7 +4,9 @@ import Image from "@/components/Image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { SERVEUR } from "@/lib/serveur";
 import { Avatar } from "./Espace";
+import { useEnvoi } from "./envoi";
 import { Bouton } from "./ui";
 
 export const CHAMP = "h-[47px] w-full rounded-[10px] border border-ligne bg-page px-[14px] text-[15px]/[20px] font-medium placeholder:font-normal placeholder:text-doux";
@@ -22,11 +24,11 @@ export function Champ({ nom, type = "text", exemple, aide, valeur, requis, min, 
   );
 }
 
-export function Liste({ nom, options }: { nom: string; options: string[] }) {
+export function Liste({ nom, options, cle }: { nom: string; options: string[]; cle?: string }) {
   return (
     <label className="flex flex-col gap-[6px]">
       <span className="text-[14px]/[19px] font-semibold">{nom}</span>
-      <select className={CHAMP}>
+      <select name={cle} className={CHAMP}>
         {options.map((o) => (
           <option key={o}>{o}</option>
         ))}
@@ -82,6 +84,7 @@ function Cadre({ page, role = "etudiant", titre, intro, children }: { page?: "co
 
 /* À la mise en service : ajouter le logo officiel fourni par Google, exigé sur ce bouton. */
 function AvecGoogle({ lien }: { lien: string }) {
+  if (SERVEUR) return null; // revient quand les clés Google seront en place
   return (
     <>
       <Bouton href={lien} style="contour" className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
@@ -120,6 +123,7 @@ const espaceSelonRole = (email: string) => (/^admin/i.test(email) ? "/admin" : /
 /** Une seule connexion pour tous : chacun est dirigé vers son espace selon son rôle. */
 export function Connexion({ mentor }: { mentor?: { nom: string; photo: string } }) {
   const router = useRouter();
+  const { envoyer, erreur, occupe } = useEnvoi();
   return (
     <Cadre page="connexion" titre="Content de te revoir." intro="Étudiant ou mentor, connecte-toi ici : tu arrives directement dans ton espace.">
       {mentor && (
@@ -134,15 +138,18 @@ export function Connexion({ mentor }: { mentor?: { nom: string; photo: string } 
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          const email = String(new FormData(e.currentTarget).get("email") ?? "");
+          const f = new FormData(e.currentTarget);
+          const email = String(f.get("email") ?? "");
+          if (SERVEUR) return void envoyer("connexion", { email, mot_de_passe: f.get("mot_de_passe") });
           router.push(mentor ? "/espace-etudiant/messages" : espaceSelonRole(email));
         }}
       >
         <AvecGoogle lien={mentor ? "/espace-etudiant/messages" : "/tableau-de-bord"} />
-        <Champ nom="Adresse e-mail" cle="email" type="email" exemple="toi@exemple.com" />
-        <Champ nom="Mot de passe" type="password" exemple="••••••••" />
+        <Champ nom="Adresse e-mail" cle="email" type="email" exemple="toi@exemple.com" requis={SERVEUR} />
+        <Champ nom="Mot de passe" cle="mot_de_passe" type="password" exemple="••••••••" requis={SERVEUR} />
         <MotDePasseOublie />
-        <Bouton type="submit" className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
+        {erreur}
+        <Bouton type="submit" disabled={occupe} className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
           Se connecter
         </Bouton>
       </form>
@@ -158,6 +165,7 @@ function Etape({ n }: { n: 1 | 2 }) {
 /** Étape 1 : Google, ou e-mail et mot de passe. L’étape 2 dépend du rôle. */
 export function Inscription({ role = "etudiant" }: { role?: Role }) {
   const router = useRouter();
+  const { envoyer, erreur, occupe } = useEnvoi();
   const [mdp, setMdp] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const suite = role === "mentor" ? "/inscription/mentor/dossier" : "/inscription/profil";
@@ -173,14 +181,17 @@ export function Inscription({ role = "etudiant" }: { role?: Role }) {
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (mdp === confirmation) router.push(suite);
+          if (mdp !== confirmation) return;
+          if (SERVEUR) return void envoyer("inscription", { role, email: new FormData(e.currentTarget).get("email"), mot_de_passe: mdp });
+          router.push(suite);
         }}
       >
         <AvecGoogle lien={`${suite}?via=google`} />
-        <Champ nom="Adresse e-mail" type="email" exemple="toi@exemple.com" requis />
+        <Champ nom="Adresse e-mail" cle="email" type="email" exemple="toi@exemple.com" requis />
         <MotDePasse nom="Mot de passe" valeur={mdp} changer={setMdp} aide="8 caractères minimum" />
         <MotDePasse nom="Confirme le mot de passe" valeur={confirmation} changer={setConfirmation} erreur={confirmation !== "" && confirmation !== mdp ? "Les deux mots de passe sont différents." : undefined} />
-        <Bouton type="submit" className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
+        {erreur}
+        <Bouton type="submit" disabled={occupe} className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
           Continuer
         </Bouton>
       </form>
@@ -192,7 +203,7 @@ export function Inscription({ role = "etudiant" }: { role?: Role }) {
 export function AccepterPolitique() {
   return (
     <label className="flex cursor-pointer items-start gap-3 text-[14px]/[21px]">
-      <input type="checkbox" required className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-corail" />
+      <input type="checkbox" name="politique" value="1" required className="mt-[2px] size-[18px] shrink-0 cursor-pointer accent-corail" />
       <span>
         J’accepte la{" "}
         <Link href="/confidentialite" className="font-semibold text-brique underline underline-offset-2">
@@ -211,7 +222,8 @@ export function AccepterPolitique() {
 /** Étape 2, la même par e-mail ou par Google. Google donne déjà le nom, le prénom et l’e-mail. */
 export function CompleterProfil() {
   const router = useRouter();
-  const google = useSearchParams().get("via") === "google";
+  const google = useSearchParams().get("via") === "google" && !SERVEUR;
+  const { envoyer, erreur, occupe } = useEnvoi();
   return (
     <Cadre titre="Parle-nous de toi." intro="Encore quelques informations et ton compte est prêt.">
       <Etape n={2} />
@@ -222,19 +234,21 @@ export function CompleterProfil() {
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
+          if (SERVEUR) return void envoyer("profil", Object.fromEntries(new FormData(e.currentTarget)));
           router.push("/tableau-de-bord");
         }}
       >
         <div className="grid gap-4 lg:grid-cols-2">
-          <Champ nom="Prénom" exemple="Ton prénom" valeur={google ? "Naomie" : undefined} requis />
-          <Champ nom="Nom" exemple="Ton nom" valeur={google ? "Mavoungou" : undefined} requis />
-          <Liste nom="Nationalité" options={PAYS} />
-          <Liste nom="Au Maroc depuis" options={ANNEES} />
-          <Champ nom="Filière" exemple="Informatique" requis />
-          <Liste nom="Ville au Maroc" options={["Rabat", "Casablanca", "Fès", "Marrakech", "Autre ville"]} />
+          <Champ nom="Prénom" cle="prenom" exemple="Ton prénom" valeur={google ? "Naomie" : undefined} requis />
+          <Champ nom="Nom" cle="nom" exemple="Ton nom" valeur={google ? "Mavoungou" : undefined} requis />
+          <Liste nom="Nationalité" cle="nationalite" options={PAYS} />
+          <Liste nom="Au Maroc depuis" cle="au_maroc_depuis" options={ANNEES} />
+          <Champ nom="Filière" cle="filiere" exemple="Informatique" requis />
+          <Liste nom="Ville au Maroc" cle="ville" options={["Rabat", "Casablanca", "Fès", "Marrakech", "Autre ville"]} />
         </div>
         <AccepterPolitique />
-        <Bouton type="submit" className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
+        {erreur}
+        <Bouton type="submit" disabled={occupe} className="justify-center px-6 py-[15px] text-[16px]/[19px]!">
           Créer mon compte
         </Bouton>
       </form>

@@ -10,6 +10,26 @@ services:
     restart: unless-stopped
     ports:
       - "${PORT_SITE:-8080}:80"
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      BASE_HOTE: base
+      BASE_NOM: lisungi
+      BASE_UTILISATEUR: lisungi
+      BASE_MOT_DE_PASSE: ${MYSQL_PASSWORD:?Remplis MYSQL_PASSWORD dans le fichier .env}
+      TZ: Africa/Casablanca
+    volumes:
+      # Diplômes et connexions ouvertes : jamais accessibles depuis le site.
+      - donnees_api:/donnees
+    depends_on:
+      base:
+        condition: service_healthy
 
   base:
     image: mysql:8.4
@@ -49,4 +69,5 @@ services:
         condition: service_healthy
 
 volumes:
+  donnees_api:
   donnees_base:

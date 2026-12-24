@@ -51,6 +51,16 @@ CREATE TABLE IF NOT EXISTS reinitialisations_mot_de_passe (
   KEY reinitialisations_email_index (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Echecs de connexion, pour bloquer ceux qui essaient beaucoup de mots de passe.
+CREATE TABLE IF NOT EXISTS tentatives_connexion (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  email VARCHAR(190) NOT NULL,
+  ip VARCHAR(45) NOT NULL,
+  created_at DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY tentatives_date_index (created_at, email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---------- Mentors ----------
 
 -- Un mentor n'a acces a son espace que si son dossier est 'valide'.

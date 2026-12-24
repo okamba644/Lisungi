@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { DossierReel } from "@/components/AdminReel";
+import { SERVEUR } from "@/lib/serveur";
 import { ActionAVenir } from "@/components/ActionAVenir";
 import { DecisionDossier } from "@/components/DecisionDossier";
 import { Avatar, CARTE, CadreEspace, MENU_ADMIN, TITRE_CARTE } from "@/components/Espace";
@@ -9,6 +12,11 @@ import { DOSSIER as D } from "@/lib/demo-espaces";
 export const metadata: Metadata = { title: "Dossier d’un mentor", robots: { index: false } };
 
 export default function Page() {
+  if (SERVEUR) return (
+      <Suspense>
+        <DossierReel />
+      </Suspense>
+    );
   return (
     <CadreEspace titre="Super admin" menu={MENU_ADMIN} actif="Mentors">
       <Bouton href="/admin/mentors" style="carre" className="self-start px-[14px] py-[11px]">{"←  Retour aux dossiers"}</Bouton>

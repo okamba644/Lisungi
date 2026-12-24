@@ -5,32 +5,35 @@ import { useState } from "react";
 import { ANNEES, AccepterPolitique, CHAMP, Champ, Liste, PAYS } from "./Acces";
 import { BLOC, JOURS, LANGUES, Plusieurs, TITRE } from "./FormulaireOffre";
 import { Icone } from "./Icones";
+import { SERVEUR } from "@/lib/serveur";
+import { useEnvoi } from "./envoi";
 import { Bouton } from "./ui";
 
 /** Étape 2 de l’inscription d’un mentor. Le super admin reçoit ce dossier et le valide. */
 export function DossierMentor() {
   const router = useRouter();
-  const google = useSearchParams().get("via") === "google";
+  const google = useSearchParams().get("via") === "google" && !SERVEUR;
+  const { envoyer, erreur, occupe } = useEnvoi();
   const [fichiers, setFichiers] = useState<string[]>([]);
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); router.push("/inscription/mentor/verification"); }} className="flex flex-col gap-[14px]">
+    <form onSubmit={(e) => { e.preventDefault(); if (SERVEUR) return void envoyer("dossier", new FormData(e.currentTarget)); router.push("/inscription/mentor/verification"); }} className="flex flex-col gap-[14px]">
       <section className={BLOC}>
         <h2 className={TITRE}>Toi</h2>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Champ nom="Prénom" exemple="Ton prénom" valeur={google ? "Merveille" : undefined} requis />
-          <Champ nom="Nom" exemple="Ton nom" valeur={google ? "Mbadinga" : undefined} requis />
-          <Liste nom="Nationalité" options={PAYS} />
-          <Liste nom="Au Maroc depuis" options={ANNEES} />
+          <Champ nom="Prénom" cle="prenom" exemple="Ton prénom" valeur={google ? "Merveille" : undefined} requis />
+          <Champ nom="Nom" cle="nom" exemple="Ton nom" valeur={google ? "Mbadinga" : undefined} requis />
+          <Liste nom="Nationalité" cle="nationalite" options={PAYS} />
+          <Liste nom="Au Maroc depuis" cle="au_maroc_depuis" options={ANNEES} />
         </div>
       </section>
 
       <section className={BLOC}>
         <h2 className={TITRE}>Ton parcours</h2>
-        <Champ nom="Formation" exemple="Master 2 en comptabilité, Fès" requis />
+        <Champ nom="Formation" cle="formation" exemple="Master 2 en comptabilité, Fès" requis />
         <label className="flex flex-col gap-[6px]">
           <span className="text-[14px]/[19px] font-semibold">Description</span>
-          <textarea placeholder="Présente-toi et dis ce que tu peux apporter aux étudiants" className={`${CHAMP.replace("h-[47px]", "h-[120px]")} resize-none py-3`} />
+          <textarea name="description" required maxLength={3000} placeholder="Présente-toi et dis ce que tu peux apporter aux étudiants" className={`${CHAMP.replace("h-[47px]", "h-[120px]")} resize-none py-3`} />
         </label>
         <div className="flex flex-col gap-[6px]">
           <span className="text-[14px]/[19px] font-semibold">Diplômes scannés (facultatif)</span>
@@ -38,7 +41,7 @@ export function DossierMentor() {
             <Icone nom="document" className="text-corail" />
             <span className="text-[15px]/[20px] font-semibold">Ajouter mes diplômes</span>
             <span className="text-[13px]/[18px] text-doux">{fichiers.length ? fichiers.join(", ") : "PDF ou photo, 5 Mo maximum par fichier"}</span>
-            <input type="file" multiple accept=".pdf,image/*" className="sr-only" onChange={(e) => setFichiers([...(e.target.files ?? [])].map((f) => f.name))} />
+            <input type="file" name="diplomes[]" multiple accept=".pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => setFichiers([...(e.target.files ?? [])].map((f) => f.name))} />
           </label>
           <span className="text-[13px]/[18px] text-doux">Seule l’équipe Lisungi peut les voir.</span>
         </div>
@@ -46,17 +49,18 @@ export function DossierMentor() {
 
       <section className={BLOC}>
         <h2 className={TITRE}>Langues et horaires</h2>
-        <Plusieurs nom="Langues parlées" options={LANGUES} depart={["Français"]} />
-        <Plusieurs nom="Jours disponibles" options={JOURS} depart={["Mer.", "Sam."]} />
+        <Plusieurs cle="langues[]" nom="Langues parlées" options={LANGUES} depart={["Français"]} />
+        <Plusieurs cle="jours[]" nom="Jours disponibles" options={JOURS} depart={["Mer.", "Sam."]} />
         <div className="grid grid-cols-2 gap-4">
-          <Champ nom="De" type="time" valeur="17:00" />
-          <Champ nom="À" type="time" valeur="20:00" />
+          <Champ nom="De" cle="de" type="time" valeur="17:00" />
+          <Champ nom="À" cle="a" type="time" valeur="20:00" />
         </div>
       </section>
 
       <AccepterPolitique />
 
-      <Bouton type="submit" className="justify-center px-8 py-[17px] text-[16px]/[19px]! lg:self-start">Envoyer mon dossier</Bouton>
+      {erreur}
+      <Bouton type="submit" disabled={occupe} className="justify-center px-8 py-[17px] text-[16px]/[19px]! lg:self-start">Envoyer mon dossier</Bouton>
     </form>
   );
 }

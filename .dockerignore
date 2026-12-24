@@ -1,0 +1,6 @@
+.git
+.env
+maquettes
+**/node_modules
+**/.next
+**/out

@@ -9,12 +9,19 @@ Plateforme d'entraide entre étudiants africains au Maroc : trouver un mentor, r
 |---|---|
 | `web/` | Le site : Next.js, TypeScript, Tailwind CSS |
 | `maquettes/` | Les 30 écrans actuels, en deux formats : `ordinateur/` (1440 px) et `mobile/` (390 px) |
+| `api/` | Le serveur PHP : comptes, connexion, dossiers des mentors |
 | `emails/` | L'e-mail envoyé au mentor quand son dossier est validé |
 | `base/` et `compose.yml` | Les tables MySQL et l’environnement Docker (voir `base/LISEZMOI.md`) |
 
-Le serveur (PHP + SQL) viendra dans un dossier `api/`, à côté de `web/`.
+## Lancer le vrai site (Docker)
 
-## Lancer le site
+1. Copie `.env.exemple` en `.env` et remplis les deux mots de passe.
+2. `docker compose up -d --build`, puis ouvre http://localhost:8080.
+3. Crée ton compte super admin, une seule fois : `docker compose exec api php creer-admin.php`.
+
+Après un `git pull`, relance la commande 2. Pour tout arrêter : `docker compose stop`. **N'utilise jamais `docker compose down -v`** : cela efface la base et les diplômes.
+
+## Voir la vitrine (sans serveur, avec des exemples)
 
 ```bash
 cd web
@@ -69,24 +76,20 @@ Pour le voir sur un téléphone du même Wi-Fi : `npm run telephone`, puis ouvre
 - **Mentors et activités** : `lib/donnees-demo.ts`
 - **Exemples des espaces (comptes, messages, dossiers)** : `lib/demo-espaces.ts`
 
-## Brancher PHP et SQL plus tard
+## Deux versions du même site
 
-Les mentors, les activités et l'espace étudiant passent par `web/src/lib/api.ts`, et leurs formes sont décrites dans `web/src/lib/types.ts` (elles préparent les tables SQL).
+- **Avec Docker** (`NEXT_PUBLIC_SERVEUR=1`) : vrais comptes, espaces protégés, base MySQL.
+- **Vitrine** (`npm run dev`, GitHub Pages) : exemples seulement, rien n'est enregistré, toutes les pages s'ouvrent sans compte.
 
-1. Créer l'API PHP dans `api/`, avec des réponses JSON qui respectent ces types.
-2. Remplacer le contenu des fonctions de `api.ts` par des appels à cette API.
-3. Charger les données dans le navigateur (ou reconstruire le site) pour afficher les changements : le site étant statique, il lit aujourd'hui les données au moment du `build`.
+## Ce qui est réel avec Docker
+
+- créer un compte étudiant ou mentor, se connecter, se déconnecter ;
+- envoyer un dossier de mentor avec ses diplômes ; le valider ou le refuser ;
+- les espaces fermés selon le rôle, et les notifications de dossier.
 
 ## Pas encore réel
 
-Toutes les données sont des exemples : mentors, étudiants, messages, séances, montants. Les écrans existent, mais rien n'est enregistré.
-
-Ces fonctions attendent le serveur :
-
-- la création de compte, la connexion et la protection des espaces : aujourd'hui, toutes les pages s'ouvrent sans compte, même `/admin` ;
-- la connexion avec Google ;
-- l'envoi des messages ;
-- la réservation et le paiement ;
-- l'envoi des e-mails ;
-- l'envoi de fichiers et la validation des dossiers ;
-- la publication d'une offre.
+- la connexion avec Google, l'envoi des e-mails et le mot de passe oublié ;
+- la messagerie, les offres, la réservation et le paiement ;
+- les paramètres du compte et le formulaire de contact ;
+- l'annuaire et les loisirs : ce sont encore des mentors et des activités d'exemple.

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AccueilReel } from "@/components/AccueilReel";
+import { SERVEUR } from "@/lib/serveur";
 import Link from "next/link";
 import { ActionAVenir } from "@/components/ActionAVenir";
 import { Avatar, CARTE, CadreEspace, MENU_ETUDIANT, Pastille, TITRE_CARTE } from "@/components/Espace";
@@ -10,6 +12,7 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 
 /** Espace étudiant : ses cours en ce moment et le résumé de ses conversations. */
 export default async function PageTableauDeBord() {
+  if (SERVEUR) return <AccueilReel role="etudiant" />;
   const { prenom, facture } = await lireEspaceEtudiant();
   const nonLus = FILS_ETUDIANT.reduce((n, f) => n + f.nonLus, 0);
   const indicateurs = [

@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SERVEUR } from "@/lib/serveur";
 import { Icone } from "./Icones";
 
 const EVENEMENT = "lisungi:annonce";
 
 /** Affiche un court message en bas de l’écran, depuis n’importe quel composant. */
 export const annoncer = (texte: string) => window.dispatchEvent(new CustomEvent(EVENEMENT, { detail: texte }));
-
-/* À passer à false quand le serveur enregistre vraiment. */
-const DEMONSTRATION = true;
 
 export function Annonces() {
   const [annonce, setAnnonce] = useState<{ texte: string; n: number }>();
@@ -35,7 +33,7 @@ export function Annonces() {
           </span>
           <span className="flex flex-col">
             <span className="text-[15px]/[20px] font-semibold">{annonce.texte}</span>
-            {DEMONSTRATION && <span className="text-[12px]/[17px] text-white/75">Démonstration : rien n’est encore enregistré.</span>}
+            {!SERVEUR && <span className="text-[12px]/[17px] text-white/75">Démonstration : rien n’est encore enregistré.</span>}
           </span>
         </p>
       )}

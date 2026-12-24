@@ -4,9 +4,11 @@ import Image from "@/components/Image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NOTIFICATIONS, compteDeDemo } from "@/lib/demo-espaces";
+import { SERVEUR, versCompte } from "@/lib/serveur";
 import { Icone } from "./Icones";
 import { MenuCompte } from "./MenuCompte";
 import { Notifications } from "./Notifications";
+import { useSession } from "./Session";
 
 const LIENS = [
   { href: "/", nom: "Accueil", actif: (p: string) => p === "/" },
@@ -20,7 +22,8 @@ const DANS_ESPACE = /^\/(tableau-de-bord|messages|espace|admin|parametres|inscri
 
 export function Navigation() {
   const chemin = usePathname();
-  const compte = compteDeDemo(chemin);
+  const { compte: reel } = useSession();
+  const compte = SERVEUR ? (reel ? versCompte(reel) : undefined) : compteDeDemo(chemin);
   // Le tableau de bord n’existe que pour une personne connectée. Sur mobile, il est dans le menu du compte.
   const liens = compte
     ? [...LIENS, { href: compte.espace, nom: "Tableau de bord", actif: (p: string) => DANS_ESPACE.test(p) }]
@@ -50,7 +53,7 @@ export function Navigation() {
           </nav>
           {compte ? (
             <div className="flex items-center gap-2">
-              <Notifications key={`avis-${compte.espace}`} depart={compte.avis ?? NOTIFICATIONS[compte.role]} />
+              <Notifications key={`avis-${compte.espace}-${compte.avis?.map((a) => `${a.quand}${a.nouveau}`).join()}`} depart={compte.avis ?? NOTIFICATIONS[compte.role]} />
               <MenuCompte key={compte.espace} compte={compte} />
             </div>
           ) : (

@@ -1,0 +1,70 @@
+<?php
+declare(strict_types=1);
+
+function resume(): never
+{
+    exiger('admin');
+    repondre(ligne("SELECT
+        (SELECT COUNT(*) FROM utilisateurs WHERE role = 'etudiant' AND profil_complet = 1) AS etudiants,
+        (SELECT COUNT(*) FROM dossiers_mentors WHERE statut = 'valide') AS mentors,
+        (SELECT COUNT(*) FROM dossiers_mentors WHERE statut = 'a_valider') AS a_valider,
+        (SELECT COUNT(*) FROM seances WHERE statut IN ('confirmee', 'terminee')) AS seances"));
+}
+
+function dossiers(): never
+{
+    exiger('admin');
+    repondre(sql("SELECT d.id, CONCAT(u.prenom, ' ', u.nom) AS nom, d.formation, d.statut, d.envoye_le
+                    FROM dossiers_mentors d JOIN utilisateurs u ON u.id = d.utilisateur_id
+                   ORDER BY d.statut = 'a_valider' DESC, d.envoye_le DESC LIMIT 200")->fetchAll());
+}
+
+function dossier(int $id): never
+{
+    exiger('admin');
+    $d = ligne('SELECT d.id, d.utilisateur_id, d.formation, d.description, d.statut, d.motif_refus, d.envoye_le, u.prenom, u.nom, u.email, u.nationalite, u.au_maroc_depuis
+                  FROM dossiers_mentors d JOIN utilisateurs u ON u.id = d.utilisateur_id WHERE d.id = ?', [$id]) ?? throw new Refus(404, 'Ce dossier n’existe pas.');
+    $mentor = $d['utilisateur_id'];
+    unset($d['utilisateur_id']);
+    $d['langues'] = array_column(sql('SELECT l.nom FROM mentor_langues m JOIN langues l ON l.id = m.langue_id WHERE m.mentor_id = ? ORDER BY l.id', [$mentor])->fetchAll(), 'nom');
+    $d['disponibilites'] = sql("SELECT jour, TIME_FORMAT(heure_debut, '%H:%i') AS de, TIME_FORMAT(heure_fin, '%H:%i') AS a FROM disponibilites WHERE mentor_id = ? ORDER BY jour", [$mentor])->fetchAll();
+    $d['diplomes'] = sql('SELECT id, nom_fichier AS nom, taille_octets AS taille FROM diplomes WHERE dossier_id = ? ORDER BY id', [$id])->fetchAll();
+    repondre($d);
+}
+
+function decider(int $id): never
+{
+    $admin = exiger('admin');
+    $valide = match (recu()['decision'] ?? '') { 'valider' => true, 'refuser' => false, default => throw new Refus(422, 'Décision inconnue.') };
+    $motif = $valide ? null : texte('motif', 'Pourquoi ce refus ?', 1000);
+    ensemble(function () use ($id, $admin, $valide, $motif) {
+        // La condition sur le statut évite de traiter deux fois le même dossier.
+        $fait = sql("UPDATE dossiers_mentors SET statut = ?, motif_refus = ?, traite_par = ?, traite_le = NOW() WHERE id = ? AND statut = 'a_valider'", [$valide ? 'valide' : 'refuse', $motif, $admin['id'], $id]);
+        if (!$fait->rowCount()) throw new Refus(409, 'Ce dossier a déjà été traité.');
+        $u = ligne('SELECT u.id, u.prenom, u.nom FROM utilisateurs u JOIN dossiers_mentors d ON d.utilisateur_id = u.id WHERE d.id = ?', [$id]);
+        if (!$valide) {
+            notifier((int) $u['id'], 'dossier', 'Dossier à corriger', mb_substr((string) $motif, 0, 480), '/inscription/mentor/verification');
+            return;
+        }
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT', "{$u['prenom']} {$u['nom']}"))), '-') ?: 'mentor';
+        if (ligne('SELECT id FROM utilisateurs WHERE slug = ? AND id <> ?', [$slug, $u['id']])) $slug .= '-' . $u['id'];
+        sql('UPDATE utilisateurs SET slug = ? WHERE id = ?', [$slug, $u['id']]);
+        notifier((int) $u['id'], 'dossier', 'Ton espace mentor est ouvert', 'Ton dossier est validé. Tu peux donner tes cours sur Lisungi.', '/espace-mentor');
+    });
+    dossier($id);
+}
+
+function diplome(int $id): never
+{
+    exiger('admin');
+    $d = ligne('SELECT nom_fichier, chemin, type_mime FROM diplomes WHERE id = ?', [$id]) ?? throw new Refus(404, 'Ce diplôme n’existe pas.');
+    $f = (getenv('DOSSIER_DONNEES') ?: '/donnees') . '/diplomes/' . basename($d['chemin']);
+    if (!is_file($f)) throw new Refus(404, 'Le fichier est introuvable.');
+    header('Content-Type: ' . $d['type_mime']);
+    header('Content-Length: ' . filesize($f));
+    header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($d['nom_fichier']));
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    readfile($f);
+    exit;
+}

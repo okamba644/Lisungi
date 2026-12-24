@@ -6,6 +6,8 @@ RUN npm ci
 COPY web/next.config.ts web/tsconfig.json ./
 COPY web/public ./public
 COPY web/src ./src
+# Relie le site au serveur PHP, au lieu d'afficher les exemples.
+ENV NEXT_PUBLIC_SERVEUR=1
 RUN npm run build
 
 # Etape 2 : servir les fichiers

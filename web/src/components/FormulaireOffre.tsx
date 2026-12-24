@@ -29,7 +29,7 @@ export function Groupe({ nom, children }: { nom: string; children: ReactNode }) 
 }
 
 /** Choix multiples : langues du cours, jours disponibles. */
-export function Plusieurs({ nom, options, depart }: { nom: string; options: string[]; depart: string[] }) {
+export function Plusieurs({ nom, options, depart, cle }: { nom: string; options: string[]; depart: string[]; cle?: string }) {
   const [choisis, setChoisis] = useState(depart);
   return (
     <Groupe nom={nom}>
@@ -38,7 +38,7 @@ export function Plusieurs({ nom, options, depart }: { nom: string; options: stri
           const oui = choisis.includes(o);
           return (
             <label key={o} className={`rounded-full px-[14px] py-[10px] text-[14px]/[19px] font-semibold ${CHOIX} ${ETAT(oui)}`}>
-              <input type="checkbox" className="sr-only" checked={oui} onChange={() => setChoisis(oui ? choisis.filter((c) => c !== o) : [...choisis, o])} />
+              <input type="checkbox" name={cle} value={o} className="sr-only" checked={oui} onChange={() => setChoisis(oui ? choisis.filter((c) => c !== o) : [...choisis, o])} />
               {o}
             </label>
           );
