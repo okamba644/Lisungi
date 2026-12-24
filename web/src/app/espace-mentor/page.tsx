@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AccueilReel } from "@/components/AccueilReel";
+import { AccueilMentor } from "@/components/AccueilMentor";
 import { SERVEUR } from "@/lib/serveur";
 import { Avatar, CARTE, CadreEspace, MENU_MENTOR, Pastille, TITRE_CARTE } from "@/components/Espace";
 import { CreneauxMentor, DemandesMentor } from "@/components/EspaceMentor";
@@ -9,7 +9,7 @@ import { FILS_MENTOR, OFFRES_MENTOR } from "@/lib/demo-espaces";
 export const metadata: Metadata = { title: "Espace mentor" };
 
 export default function Page() {
-  if (SERVEUR) return <AccueilReel role="mentor" />;
+  if (SERVEUR) return <AccueilMentor />;
   return (
     <CadreEspace titre="Espace mentor" menu={MENU_MENTOR} actif="Vue d’ensemble">
       <DemandesMentor />

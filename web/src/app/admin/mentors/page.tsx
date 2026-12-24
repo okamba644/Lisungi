@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { DossiersReel } from "@/components/AdminReel";
 import { SERVEUR } from "@/lib/serveur";
 import { Avatar, CARTE, CadreEspace, MENU_ADMIN, TITRE_CARTE } from "@/components/Espace";
@@ -13,7 +14,7 @@ const GROUPES = [
 ];
 
 export default function Page() {
-  if (SERVEUR) return <DossiersReel />;
+  if (SERVEUR) return <Suspense><DossiersReel /></Suspense>;
   return (
     <CadreEspace titre="Super admin" menu={MENU_ADMIN} actif="Mentors">
       <header className="flex flex-col gap-2">

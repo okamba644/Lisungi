@@ -16,8 +16,8 @@ export const JOURS = ["Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam.", "Dim."];
 
 export const BLOC = "flex min-w-0 flex-col gap-4 rounded-[18px] border border-ligne bg-white p-[18px] lg:p-6";
 export const TITRE = "text-[20px]/[27px] font-bold";
-const CHOIX = "cursor-pointer border has-focus-visible:outline-2 has-focus-visible:outline-corail";
-const ETAT = (choisi: boolean) => (choisi ? "border-corail bg-rose" : "border-ligne bg-white hover:bg-page");
+export const CHOIX = "cursor-pointer border has-focus-visible:outline-2 has-focus-visible:outline-corail";
+export const ETAT = (choisi: boolean) => (choisi ? "border-corail bg-rose" : "border-ligne bg-white hover:bg-page");
 
 export function Groupe({ nom, children }: { nom: string; children: ReactNode }) {
   return (

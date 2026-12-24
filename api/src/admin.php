@@ -19,6 +19,13 @@ function dossiers(): never
                    ORDER BY d.statut = 'a_valider' DESC, d.envoye_le DESC LIMIT 200")->fetchAll());
 }
 
+function etudiants(): never
+{
+    exiger('admin');
+    repondre(sql("SELECT id, prenom, nom, photo, email, nationalite, filiere, ville, au_maroc_depuis, profil_complet, created_at AS inscrit_le
+                    FROM utilisateurs WHERE role = 'etudiant' ORDER BY id DESC LIMIT 1000")->fetchAll());
+}
+
 function dossier(int $id): never
 {
     exiger('admin');
@@ -46,9 +53,7 @@ function decider(int $id): never
             notifier((int) $u['id'], 'dossier', 'Dossier à corriger', mb_substr((string) $motif, 0, 480), '/inscription/mentor/verification');
             return $u;
         }
-        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT', "{$u['prenom']} {$u['nom']}"))), '-') ?: 'mentor';
-        if (ligne('SELECT id FROM utilisateurs WHERE slug = ? AND id <> ?', [$slug, $u['id']])) $slug .= '-' . $u['id'];
-        sql('UPDATE utilisateurs SET slug = ? WHERE id = ?', [$slug, $u['id']]);
+        donnerAdresse($u);
         notifier((int) $u['id'], 'dossier', 'Ton espace mentor est ouvert', 'Ton dossier est validé. Tu peux donner tes cours sur Lisungi.', '/espace-mentor');
         return $u;
     });

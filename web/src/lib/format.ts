@@ -30,3 +30,6 @@ export const heureSuivante = (h: string) => {
   const [hh, mm] = h.split(":").map(Number);
   return `${String((hh + 1) % 24).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 };
+
+/** 7 ans au Maroc */
+export const annees = (n: number) => (n < 1 ? "Arrivé cette année" : `${n} ${n > 1 ? "ans" : "an"} au Maroc`);

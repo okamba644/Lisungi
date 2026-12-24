@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Mentor } from "@/lib/types";
+import type { MentorAnnuaire } from "@/lib/types";
 import { CarteMentor } from "./CarteMentor";
 import { Icone } from "./Icones";
 import { Bouton, classesEtiquette } from "./ui";
@@ -44,7 +44,7 @@ function Filtre({ nom, tous, valeur, options, onChange, accent }: {
   );
 }
 
-export function Annuaire({ mentors, paysInitial = "", villeInitiale = "" }: { mentors: Mentor[]; paysInitial?: string; villeInitiale?: string }) {
+export function Annuaire({ mentors, paysInitial = "", villeInitiale = "" }: { mentors: MentorAnnuaire[]; paysInitial?: string; villeInitiale?: string }) {
   const [recherche, setRecherche] = useState("");
   const [f, setF] = useState({ ...VIDE, pays: paysInitial, ville: villeInitiale });
   const [tri, setTri] = useState<(typeof TRIS)[number]>("Pertinence");
@@ -61,7 +61,8 @@ export function Annuaire({ mentors, paysInitial = "", villeInitiale = "" }: { me
         (!q || simplifier([m.nom, m.etudes, m.resume, m.filiere, ...m.matieres].join(" ")).includes(q)),
     );
     if (tri === "Pertinence") return liste;
-    return liste.sort((a, b) => (tri === "Prix croissant" ? a.tarif - b.tarif : b.tarif - a.tarif));
+    // Ceux qui n’ont pas encore de tarif restent à la fin.
+    return liste.sort((a, b) => (a.tarif === null || b.tarif === null ? Number(a.tarif === null) - Number(b.tarif === null) : tri === "Prix croissant" ? a.tarif - b.tarif : b.tarif - a.tarif));
   }, [mentors, f, recherche, tri]);
 
   // Le pays choisi passe en tête de liste, comme sur la maquette filtrée.
@@ -95,7 +96,7 @@ export function Annuaire({ mentors, paysInitial = "", villeInitiale = "" }: { me
             Filtres
           </h2>
           <Filtre nom="Pays / communauté" tous="Tous les pays" valeur={f.pays} options={uniques([...mentors.map((m) => m.pays), ...PAYS_POPULAIRES])} onChange={changer("pays")} accent />
-          <Filtre nom="Ville au Maroc" tous="Toutes les villes" valeur={f.ville} options={uniques(mentors.map((m) => m.ville))} onChange={changer("ville")} />
+          <Filtre nom="Ville au Maroc" tous="Toutes les villes" valeur={f.ville} options={uniques(mentors.map((m) => m.ville).filter(Boolean))} onChange={changer("ville")} />
           <Filtre nom="Filière" tous="Toutes les filières" valeur={f.filiere} options={uniques(mentors.map((m) => m.filiere))} onChange={changer("filiere")} />
           <Filtre nom="Type d’aide" tous="Tous les services" valeur={f.aide} options={uniques(mentors.flatMap((m) => m.typesAide))} onChange={changer("aide")} />
           <fieldset className="flex flex-col gap-[6px]">
@@ -152,7 +153,7 @@ export function Annuaire({ mentors, paysInitial = "", villeInitiale = "" }: { me
             </div>
           ) : (
             <p className="rounded-[18px] border border-ligne bg-white p-5 text-[14px]/[19px] text-doux">
-              Aucun mentor ne correspond à ta recherche pour le moment. Essaie d’élargir tes filtres.
+              {mentors.length ? "Aucun mentor ne correspond à ta recherche pour le moment. Essaie d’élargir tes filtres." : "Les premiers mentors arrivent bientôt. Reviens nous voir !"}
             </p>
           )}
         </div>

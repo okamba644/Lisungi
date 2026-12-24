@@ -15,6 +15,10 @@ export type CompteServeur = {
   motif: string | null;
   avis: { id: number; titre: string; texte: string; type: "message" | "seance" | "annulation" | "facture" | "dossier"; lien: string; nouveau: boolean; le: string }[];
 };
+export type EtudiantResume = {
+  id: number; prenom: string; nom: string; photo: string | null; email: string; nationalite: string | null; filiere: string | null; ville: string | null;
+  au_maroc_depuis: number | null; profil_complet: number; inscrit_le: string;
+};
 export type DossierResume = { id: number; nom: string; photo: string | null; formation: string; statut: Statut; envoye_le: string };
 export type DossierComplet = {
   id: number; prenom: string; nom: string; photo: string | null; email: string; nationalite: string; au_maroc_depuis: number; formation: string; description: string;

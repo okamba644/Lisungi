@@ -97,6 +97,16 @@
   @keyframes pousser {
     from { transform: scaleY(0); }
   }
+  @keyframes confetti {
+    0% { opacity: 0; transform: translateY(-140px) rotate(0); }
+    15% { opacity: 1; }
+    100% { transform: none; }
+  }
+  @keyframes saluer {
+    0%, 100% { transform: rotate(0); }
+    20%, 60% { transform: rotate(18deg); }
+    40%, 80% { transform: rotate(-10deg); }
+  }
   @keyframes voler {
     from { transform: translateX(var(--depart-avion)); }
   }
@@ -109,6 +119,14 @@
   .ouvrir {
     transform-origin: top right;
     animation: ouvrir 0.18s ease-out;
+  }
+  .confetti {
+    animation: confetti 1.5s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+    animation-delay: calc(var(--rang, 0) * 55ms);
+  }
+  .saluer {
+    transform-origin: 70% 80%;
+    animation: saluer 1.4s 0.7s ease-in-out 2;
   }
   .sonner {
     transform-origin: 50% 10%;

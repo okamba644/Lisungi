@@ -24,11 +24,11 @@ export function Champ({ nom, type = "text", exemple, aide, valeur, requis, min, 
   );
 }
 
-export function Liste({ nom, options, cle }: { nom: string; options: string[]; cle?: string }) {
+export function Liste({ nom, options, cle, valeur }: { nom: string; options: string[]; cle?: string; valeur?: string }) {
   return (
     <label className="flex flex-col gap-[6px]">
       <span className="text-[14px]/[19px] font-semibold">{nom}</span>
-      <select name={cle} className={CHAMP}>
+      <select name={cle} defaultValue={valeur} className={CHAMP}>
         {options.map((o) => (
           <option key={o}>{o}</option>
         ))}

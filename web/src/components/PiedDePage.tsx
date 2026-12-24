@@ -14,6 +14,7 @@ type Billet = { arrivee: string; depart?: string; avance: number; mot: string; b
 
 /** Le billet suit la personne : l’avion avance et le message change selon la page. Première règle trouvée. */
 const BILLETS: [RegExp, Billet][] = [
+  [/^\/mentors\/profil/, { arrivee: "Ta séance", avance: 0.4, mot: "Ne voyage pas seul.", bouton: "Voir tous les mentors", lien: "/mentors" }],
   [/^\/mentors\/[^/]+/, { arrivee: "Ta séance", avance: 0.75, mot: "Plus qu’un créneau à choisir.", bouton: "Choisir mon créneau", lien: "#reserver" }],
   [/^\/mentors/, { arrivee: "Ton mentor", avance: 0.55, mot: "Tu y es presque.", bouton: "Choisir mon mentor", lien: "#annuaire" }],
   [/^\/reservation/, { arrivee: "Ta séance", avance: 1, mot: "Dernière étape avant ta séance.", bouton: "Payer ma séance", lien: "#paiement" }],

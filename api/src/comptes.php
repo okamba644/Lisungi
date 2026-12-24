@@ -103,6 +103,25 @@ function photoRecue(): ?array
     return ['tmp' => $f['tmp_name'], 'nom' => bin2hex(random_bytes(16)) . '.' . TYPES_DIPLOME[$type]];
 }
 
+function album(): string
+{
+    $album = (getenv('DOSSIER_DONNEES') ?: '/donnees') . '/photos';
+    if (!is_dir($album)) mkdir($album, 0700, true);
+    return $album;
+}
+
+function garderPhoto(int $id, array $photo, string $album): void
+{
+    if (!move_uploaded_file($photo['tmp'], "$album/{$photo['nom']}")) throw new RuntimeException('Photo non enregistrée');
+    sql('UPDATE utilisateurs SET photo = ? WHERE id = ?', ["/api/photos/{$photo['nom']}", $id]);
+}
+
+/** Efface l'ancienne photo, seulement si elle vient d'un envoi. */
+function retirerPhoto(?string $ancienne): void
+{
+    if (str_starts_with((string) $ancienne, '/api/photos/')) @unlink(album() . '/' . basename($ancienne));
+}
+
 function photo(string $nom): never
 {
     $f = (getenv('DOSSIER_DONNEES') ?: '/donnees') . "/photos/$nom";
@@ -125,19 +144,14 @@ function envoyerDossier(): never
     $arrivee = arrivee();
     $formation = texte('formation', 'Formation', 190);
     $description = texte('description', 'Description', 3000);
-    $langues = liste('langues', array_column(sql('SELECT nom FROM langues')->fetchAll(), 'nom'), 'Langues parlées');
-    $jours = liste('jours', array_keys(JOURS), 'Jours disponibles');
-    $de = (string) texte('de', 'De', 5);
-    $a = (string) texte('a', 'À', 5);
-    if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $de) || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $a) || $a <= $de) throw new Refus(422, 'L’heure de fin doit être après l’heure de début.');
+    [$langues, $jours, $de, $a] = horairesRecus();
     $diplomes = diplomesRecus();
     $photo = photoRecue();
     if (!$photo && !$u['photo']) throw new Refus(422, 'Ajoute ta photo de profil.');
     $range = (getenv('DOSSIER_DONNEES') ?: '/donnees') . '/diplomes';
     if (!is_dir($range)) mkdir($range, 0700, true);
 
-    $album = dirname($range) . '/photos';
-    if (!is_dir($album)) mkdir($album, 0700, true);
+    $album = album();
 
     $poses = [];
     $anciens = [];
@@ -148,10 +162,7 @@ function envoyerDossier(): never
             sql("INSERT INTO dossiers_mentors (utilisateur_id, formation, description, statut, envoye_le) VALUES (?, ?, ?, 'a_valider', NOW())
                  ON DUPLICATE KEY UPDATE formation = VALUES(formation), description = VALUES(description), statut = 'a_valider', envoye_le = NOW(), motif_refus = NULL, traite_par = NULL, traite_le = NULL", [$id, $formation, $description]);
             $dossier = (int) ligne('SELECT id FROM dossiers_mentors WHERE utilisateur_id = ?', [$id])['id'];
-            sql('DELETE FROM mentor_langues WHERE mentor_id = ?', [$id]);
-            foreach ($langues as $l) sql('INSERT INTO mentor_langues (mentor_id, langue_id) SELECT ?, id FROM langues WHERE nom = ?', [$id, $l]);
-            sql('DELETE FROM disponibilites WHERE mentor_id = ?', [$id]);
-            foreach ($jours as $j) sql('INSERT INTO disponibilites (mentor_id, jour, heure_debut, heure_fin) VALUES (?, ?, ?, ?)', [$id, JOURS[$j], $de, $a]);
+            garderHoraires((int) $id, $langues, $jours, $de, $a);
             if ($diplomes) { // de nouveaux diplômes remplacent les anciens
                 $anciens = array_column(sql('SELECT chemin FROM diplomes WHERE dossier_id = ?', [$dossier])->fetchAll(), 'chemin');
                 sql('DELETE FROM diplomes WHERE dossier_id = ?', [$dossier]);
@@ -162,10 +173,7 @@ function envoyerDossier(): never
                 $poses[] = $chemin;
                 sql('INSERT INTO diplomes (dossier_id, nom_fichier, chemin, type_mime, taille_octets) VALUES (?, ?, ?, ?, ?)', [$dossier, $d['nom'], $chemin, $d['type'], $d['taille']]);
             }
-            if ($photo) {
-                if (!move_uploaded_file($photo['tmp'], "$album/{$photo['nom']}")) throw new RuntimeException('Photo non enregistrée');
-                sql('UPDATE utilisateurs SET photo = ? WHERE id = ?', ["/api/photos/{$photo['nom']}", $id]);
-            }
+            if ($photo) garderPhoto((int) $id, $photo, $album);
             foreach (sql("SELECT id FROM utilisateurs WHERE role = 'admin' AND actif = 1")->fetchAll() as $admin)
                 notifier((int) $admin['id'], 'dossier', 'Nouveau dossier de mentor', "$prenom a envoyé son dossier.", "/admin/dossier?id=$dossier");
         });
@@ -175,7 +183,7 @@ function envoyerDossier(): never
         throw $e;
     }
     foreach ($anciens as $p) @unlink("$range/" . basename($p));
-    if ($photo && str_starts_with((string) $u['photo'], '/api/photos/')) @unlink("$album/" . basename($u['photo']));
+    if ($photo) retirerPhoto($u['photo']);
     courrier($u['email'], 'dossier-recu', ['prenom' => (string) $prenom]);
     // Pas encore mentor : on le déconnecte. Il pourra entrer une fois le dossier traité.
     sortir();

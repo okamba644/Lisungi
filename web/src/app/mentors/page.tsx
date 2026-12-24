@@ -3,12 +3,14 @@ import { Suspense } from "react";
 import { AnnuaireDepuisAdresse } from "@/components/AnnuaireDepuisAdresse";
 import { Annuaire } from "@/components/Annuaire";
 import { EnTetePage } from "@/components/ui";
+import { AnnuaireReel } from "@/components/MentorReel";
 import { listerMentors } from "@/lib/api";
+import { SERVEUR } from "@/lib/serveur";
 
 export const metadata: Metadata = { title: "Trouve ton mentor" };
 
 export default async function PageMentors() {
-  const mentors = await listerMentors();
+  const mentors = SERVEUR ? [] : await listerMentors();
   return (
     <>
       <section className="bg-rose">
@@ -23,9 +25,15 @@ export default async function PageMentors() {
           />
         </div>
       </section>
-      <Suspense fallback={<Annuaire mentors={mentors} />}>
-        <AnnuaireDepuisAdresse mentors={mentors} />
-      </Suspense>
+      {SERVEUR ? (
+        <Suspense>
+          <AnnuaireReel />
+        </Suspense>
+      ) : (
+        <Suspense fallback={<Annuaire mentors={mentors} />}>
+          <AnnuaireDepuisAdresse mentors={mentors} />
+        </Suspense>
+      )}
     </>
   );
 }

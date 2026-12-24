@@ -1,16 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { appeler, dateServeur, type DossierComplet, type DossierResume, type Statut } from "@/lib/serveur";
+import { useState } from "react";
+import { appeler, dateServeur, type DossierComplet, type DossierResume, type EtudiantResume, type Statut } from "@/lib/serveur";
 import { DecisionDossier } from "./DecisionDossier";
 import { Avatar, CARTE, CadreEspace, TITRE_CARTE } from "./Espace";
 import { JOURS } from "./FormulaireOffre";
 import { Icone } from "./Icones";
+import { Attente, useDonnees } from "./donnees";
 import { Bouton, Etiquette } from "./ui";
 
 const MENU = [
   { href: "/admin", nom: "Résumé" },
+  { href: "/admin/etudiants", nom: "Étudiants" },
   { href: "/admin/mentors", nom: "Mentors" },
 ];
 const STATUTS: Record<Statut, { nom: string; ton: "sable" | "rose" | "contour" }> = {
@@ -18,25 +21,6 @@ const STATUTS: Record<Statut, { nom: string; ton: "sable" | "rose" | "contour" }
   valide: { nom: "Validé", ton: "rose" },
   refuse: { nom: "Refusé", ton: "contour" },
 };
-
-function useDonnees<T>(chemin: string | null) {
-  const [etat, setEtat] = useState<{ donnees?: T; erreur?: string }>({});
-  useEffect(() => {
-    if (!chemin) return;
-    let actuel = true;
-    appeler<T>(chemin)
-      .then((donnees) => actuel && setEtat({ donnees }))
-      .catch((e: Error) => actuel && setEtat({ erreur: e.message }));
-    return () => {
-      actuel = false;
-    };
-  }, [chemin]);
-  return { ...etat, remplacer: (donnees: T) => setEtat({ donnees }) };
-}
-
-function Attente({ erreur }: { erreur?: string }) {
-  return <p role="status" className="text-[15px]/[22px] text-doux">{erreur ?? "Un instant…"}</p>;
-}
 
 function ListeDossiers({ dossiers, vide }: { dossiers: DossierResume[]; vide: string }) {
   if (!dossiers.length) return <p className="text-[15px]/[22px] text-doux">{vide}</p>;
@@ -78,9 +62,9 @@ export function ResumeReel() {
       </section>
       {r ? (
         <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-          {[{ n: r.etudiants, nom: "Étudiants" }, { n: r.mentors, nom: "Mentors validés" }, { n: r.a_valider, nom: "Dossiers à valider" }, { n: r.seances, nom: "Séances" }].map((i) => (
-            <li key={i.nom} className="flex flex-col gap-1 rounded-[14px] border border-ligne bg-white p-[14px]">
-              <span className="text-[13px]/[18px] font-semibold text-doux">{i.nom}</span>
+          {[{ n: r.etudiants, nom: "Étudiants", lien: "/admin/etudiants" }, { n: r.mentors, nom: "Mentors validés", lien: "/admin/mentors?voir=traites" }, { n: r.a_valider, nom: "Dossiers à traiter", lien: "/admin/mentors" }, { n: r.seances, nom: "Séances", lien: "" }].map((i) => (
+            <li key={i.nom} className={`relative flex flex-col gap-1 rounded-[14px] border border-ligne bg-white p-[14px] ${i.lien ? "hover:border-saumon hover:bg-page" : ""}`}>
+              <span className="text-[13px]/[18px] font-semibold text-doux">{i.lien ? <Link href={i.lien} className="after:absolute after:inset-0">{i.nom}</Link> : i.nom}</span>
               <span className="titre text-[32px]/[36px]">{i.n}</span>
             </li>
           ))}
@@ -99,7 +83,14 @@ export function ResumeReel() {
 }
 
 export function DossiersReel() {
+  const traites = useSearchParams().get("voir") === "traites";
   const { donnees, erreur } = useDonnees<DossierResume[]>("admin/dossiers");
+  const attente = donnees?.filter((d) => d.statut === "a_valider") ?? [];
+  const finis = donnees?.filter((d) => d.statut !== "a_valider") ?? [];
+  const onglets = [
+    { nom: "À traiter", lien: "/admin/mentors", n: attente.length, actif: !traites },
+    { nom: "Déjà traités", lien: "/admin/mentors?voir=traites", n: finis.length, actif: traites },
+  ];
   return (
     <CadreEspace titre="Super admin" menu={MENU} actif="Mentors">
       <header className="flex flex-col gap-2">
@@ -108,13 +99,67 @@ export function DossiersReel() {
       </header>
       {donnees ? (
         <>
+          <nav aria-label="Dossiers" className="flex w-fit gap-1 rounded-full bg-rose p-1">
+            {onglets.map((o) => (
+              <Link key={o.nom} href={o.lien} scroll={false} aria-current={o.actif ? "page" : undefined} className={`rounded-full px-[16px] py-[10px] text-[14px]/[19px] font-semibold ${o.actif ? "bg-white" : "text-doux hover:text-prune"}`}>
+                {`${o.nom} (${o.n})`}
+              </Link>
+            ))}
+          </nav>
           <section className={CARTE}>
-            <h2 className={TITRE_CARTE}>À valider</h2>
-            <ListeDossiers dossiers={donnees.filter((d) => d.statut === "a_valider")} vide="Aucun dossier en attente." />
+            <h2 className={TITRE_CARTE}>{traites ? "Dossiers déjà traités" : "Dossiers à traiter"}</h2>
+            <ListeDossiers dossiers={traites ? finis : attente} vide={traites ? "Tu n’as encore traité aucun dossier." : "Tu es à jour : aucun dossier en attente."} />
           </section>
+        </>
+      ) : (
+        <Attente erreur={erreur} />
+      )}
+    </CadreEspace>
+  );
+}
+
+const simplifier = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+export function EtudiantsReel() {
+  const { donnees, erreur } = useDonnees<EtudiantResume[]>("admin/etudiants");
+  const [q, setQ] = useState("");
+  const cherche = simplifier(q.trim());
+  const vus = donnees?.filter((e) => simplifier([e.prenom, e.nom, e.email, e.nationalite, e.filiere, e.ville].join(" ")).includes(cherche)) ?? [];
+  return (
+    <CadreEspace titre="Super admin" menu={MENU} actif="Étudiants">
+      <header className="flex flex-col gap-2">
+        <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Les étudiants.</h1>
+        <p className="text-[15px]/[21px] text-doux lg:text-[17px]/[23px]">Toutes les personnes inscrites comme étudiant, les plus récentes en premier.</p>
+      </header>
+      {donnees ? (
+        <>
+          <label className="flex items-center gap-[10px] rounded-[12px] border border-ligne bg-white px-[14px] py-[13px] focus-within:outline-2 focus-within:outline-corail">
+            <Icone nom="recherche" className="text-corail" />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom, e-mail, pays, filière ou ville" aria-label="Chercher un étudiant" className="w-full bg-transparent text-[16px]/[22px] outline-none placeholder:text-doux" />
+          </label>
           <section className={CARTE}>
-            <h2 className={TITRE_CARTE}>Déjà traités</h2>
-            <ListeDossiers dossiers={donnees.filter((d) => d.statut !== "a_valider")} vide="Tu n’as encore traité aucun dossier." />
+            <h2 aria-live="polite" className={TITRE_CARTE}>{`${vus.length} ${vus.length > 1 ? "étudiants" : "étudiant"}`}</h2>
+            {vus.length === 0 && <p className="text-[15px]/[22px] text-doux">{donnees.length ? "Personne ne correspond à ta recherche." : "Aucun étudiant inscrit pour l’instant."}</p>}
+            <ul className="flex flex-col">
+              {vus.map((e) => {
+                const nom = `${e.prenom} ${e.nom}`.trim();
+                return (
+                  <li key={e.id} className="flex flex-col gap-3 border-t border-ligne py-[14px] first:border-t-0 first:pt-1 last:pb-0 lg:flex-row lg:items-center">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <Avatar photo={e.photo ?? undefined} nom={nom || e.email.toUpperCase()} />
+                      <div className="flex min-w-0 flex-col gap-px">
+                        <p className="text-[16px]/[22px] font-bold break-words">{nom || "Pas encore de nom"}</p>
+                        <p className="text-[14px]/[19px] break-all text-doux">{e.email}</p>
+                        <p className="text-[13px]/[18px] font-medium text-doux">{`Inscrit le ${dateServeur(e.inscrit_le)}`}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-[6px] lg:max-w-[46%] lg:justify-end">
+                      {e.profil_complet ? [e.nationalite, e.filiere, e.ville].filter(Boolean).map((x) => <span key={x} className="rounded-full bg-rose px-[10px] py-[6px] text-[12px]/[16px] font-semibold break-words text-brique">{x}</span>) : <Etiquette ton="sable">Profil pas terminé</Etiquette>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
         </>
       ) : (

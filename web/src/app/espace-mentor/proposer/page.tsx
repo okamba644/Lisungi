@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Bientot } from "@/components/AccueilReel";
+import { Suspense } from "react";
+import { OffreReel } from "@/components/OffreReel";
 import { SERVEUR } from "@/lib/serveur";
 import { CadreEspace, MENU_MENTOR } from "@/components/Espace";
 import { FormulaireOffre } from "@/components/FormulaireOffre";
@@ -7,7 +8,7 @@ import { FormulaireOffre } from "@/components/FormulaireOffre";
 export const metadata: Metadata = { title: "Créer une offre" };
 
 export default function Page() {
-  if (SERVEUR) return <Bientot titre="Créer une offre" />;
+  if (SERVEUR) return <Suspense><OffreReel /></Suspense>;
   return (
     <CadreEspace titre="Espace mentor" menu={MENU_MENTOR} actif="Mes offres">
       <header className="flex flex-col gap-2">

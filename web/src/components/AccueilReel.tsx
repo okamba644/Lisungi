@@ -13,21 +13,13 @@ const TEXTES = {
       { nom: "Facturation", texte: "Tu n’as aucune facture." },
     ],
   },
-  mentor: {
-    titre: "Espace mentor", sceau: "TON ESPACE MENTOR", accroche: "Ton dossier est validé, bienvenue parmi les mentors.", bouton: undefined, lien: undefined,
-    vides: [
-      { nom: "Demandes de séance", texte: "Aucune demande pour l’instant." },
-      { nom: "Mes offres", texte: "Tu pourras bientôt créer tes offres de cours ici." },
-      { nom: "Messages", texte: "Les étudiants pourront bientôt t’écrire ici." },
-    ],
-  },
 };
 
 /** Espace d’une vraie personne connectée. Vide tant que les réservations et la messagerie ne sont pas branchées. */
-export function AccueilReel({ role }: { role: "etudiant" | "mentor" }) {
+export function AccueilReel({ role }: { role: "etudiant" }) {
   const { compte } = useSession();
   const t = TEXTES[role];
-  const menu: LienEspace[] = [{ href: role === "mentor" ? "/espace-mentor" : "/tableau-de-bord", nom: "Vue d’ensemble" }];
+  const menu: LienEspace[] = [{ href: "/tableau-de-bord", nom: "Vue d’ensemble" }];
   return (
     <CadreEspace titre={t.titre} menu={menu} actif="Vue d’ensemble">
       <section className="flex flex-col gap-[9px] rounded-[18px] bg-rose p-[18px]">

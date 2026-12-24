@@ -3,20 +3,27 @@ import { notFound } from "next/navigation";
 import { Icone } from "@/components/Icones";
 import { ReserverSeance } from "@/components/ReserverSeance";
 import { Bouton, Etiquette, Portrait } from "@/components/ui";
+import { MentorReel } from "@/components/MentorReel";
 import { listerMentors, trouverMentor } from "@/lib/api";
+import { SERVEUR } from "@/lib/serveur";
+import { Suspense } from "react";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
+  // Avec le serveur, une seule page sert à tous les vrais mentors : /mentors/profil?m=nom
+  if (SERVEUR) return [{ slug: "profil" }];
   return (await listerMentors()).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (SERVEUR) return { title: "Profil du mentor" };
   const m = await trouverMentor((await params).slug);
   return { title: m?.nom, description: m?.resume };
 }
 
 export default async function PageMentor({ params }: Props) {
+  if (SERVEUR) return <Suspense><MentorReel /></Suspense>;
   const m = await trouverMentor((await params).slug);
   if (!m) notFound();
   return (
