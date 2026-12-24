@@ -3,6 +3,7 @@ import { ResumeReel } from "@/components/AdminReel";
 import { SERVEUR } from "@/lib/serveur";
 import type { CSSProperties } from "react";
 import { CARTE, CadreEspace, MENU_ADMIN, TITRE_CARTE } from "@/components/Espace";
+import { Affaires } from "@/components/Graphiques";
 import { MentorsAValider } from "@/components/MentorsAValider";
 import { Bouton, Etiquette } from "@/components/ui";
 import { ADMIN as A } from "@/lib/demo-espaces";
@@ -30,6 +31,10 @@ export default function Page() {
           </li>
         ))}
       </ul>
+
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Affaires a={A.affaires} />
+      </div>
 
       <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr]">
         <section className={CARTE}>

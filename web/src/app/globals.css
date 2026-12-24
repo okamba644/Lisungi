@@ -179,9 +179,6 @@
   .bulle { animation: bulle 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) backwards, flotter 5s ease-in-out infinite; animation-delay: calc(var(--attente, 0ms) + 1000ms + var(--rang, 0) * 350ms), calc(var(--rang, 0) * -1.7s); }
 
   /* Bandeau */
-  @keyframes defiler { to { transform: translateX(-50%); } }
-  .defile-piste { animation: defiler 48s linear infinite; }
-  .defile:hover .defile-piste { animation-play-state: paused; }
 
   /* Blocs qui apparaissent en descendant */
   .anime .apparait { opacity: 0; transition: opacity 0.7s ease-out, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--rang, 0) * 120ms); }
@@ -217,17 +214,17 @@
   visibility: hidden;
 }
 
-/* Rideau et double du bandeau : rien à montrer quand les animations sont coupées, ou déjà vues. */
+/* Rideau : rien à montrer quand les animations sont coupées, ou déjà vues. */
 .deja-ouvert .rideau {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .rideau,
-  .defile-double {
+  .rideau {
     display: none;
   }
-  .defile-piste {
-    width: auto;
-    overflow-x: auto;
-  }
+}
+
+/* Les blocs qui arrivent par le côté ne doivent pas élargir la page sur téléphone. */
+main {
+  overflow-x: clip;
 }

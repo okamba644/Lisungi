@@ -9,6 +9,7 @@ const CORAIL = "#c8371f";
 const VIOLET = "#6b4a9c";
 
 type Donnees = {
+  affaires: { total: number; donnes: number; a_venir: number; ce_mois: number; cours: number; mois: { mois: string; n: number }[] };
   inscriptions: { lundi: string; etudiants: number; mentors: number }[];
   seances: { lundi: string; n: number }[];
   filieres: { nom: string; n: number }[];
@@ -17,11 +18,15 @@ type Donnees = {
 type Serie = { nom: string; couleur: string; valeurs: number[] };
 
 const court = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+const nomMois = (d: string, long = false) => new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", long ? { month: "long", year: "numeric" } : { month: "short" });
+/** « 12 450 DH » */
+export const dirhams = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} DH`;
 const STATUTS: [string, string][] = [["demandee", "En attente"], ["confirmee", "Confirmée"], ["terminee", "Terminée"], ["refusee", "Refusée"], ["annulee", "Annulée"]];
 
 /** Trois ou quatre repères ronds, de zéro au-dessus du maximum. */
 function echelle(max: number) {
-  const pas = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((p) => max / p <= 4) ?? Math.ceil(max / 4);
+  let pas = 1;
+  for (let d = 1; max / pas > 4; d *= 10) for (const m of [1, 2, 5]) if (max / pas > 4) pas = m * d;
   const haut = Math.max(pas, Math.ceil(max / pas) * pas);
   return Array.from({ length: haut / pas + 1 }, (_, i) => i * pas);
 }
@@ -50,7 +55,7 @@ function Cadre({ titre, sousTitre, vide, table, children }: { titre: string; sou
 }
 
 /** Colonnes par semaine. Avec deux séries, elles s’empilent. */
-function Colonnes({ jours, series }: { jours: string[]; series: Serie[] }) {
+function Colonnes({ jours, series, nom = court, titre = (j) => `Semaine du ${court(j)}`, valeur = String, large }: { jours: string[]; series: Serie[]; nom?: (j: string) => string; titre?: (j: string) => string; valeur?: (n: number) => string; large?: boolean }) {
   const [vu, setVu] = useState<number>();
   const totaux = jours.map((_, i) => series.reduce((t, s) => t + s.valeurs[i], 0));
   const reperes = echelle(Math.max(...totaux));
@@ -62,10 +67,10 @@ function Colonnes({ jours, series }: { jours: string[]; series: Serie[] }) {
           {series.map((s) => <li key={s.nom} className="flex items-center gap-[7px]"><span className="size-[10px] rounded-[3px]" style={{ background: s.couleur }} />{s.nom}</li>)}
         </ul>
       )}
-      <div className="relative ml-7 h-[160px]" onMouseLeave={() => setVu(undefined)}>
+      <div className={`relative ${large ? "ml-14" : "ml-7"} h-[160px]`} onMouseLeave={() => setVu(undefined)}>
         {reperes.map((r) => (
           <div key={r} className="absolute inset-x-0 border-t border-ligne" style={{ bottom: `${(r / haut) * 100}%` }}>
-            <span className="absolute top-[-9px] -left-7 w-5 text-right text-[12px]/[17px] text-doux tabular-nums">{r}</span>
+            <span className={`absolute top-[-9px] ${large ? "-left-14 w-12" : "-left-7 w-5"} text-right text-[12px]/[17px] text-doux tabular-nums`}>{r.toLocaleString("fr-FR")}</span>
           </div>
         ))}
         <div className="absolute inset-0 flex">
@@ -73,7 +78,7 @@ function Colonnes({ jours, series }: { jours: string[]; series: Serie[] }) {
             <button
               key={j}
               type="button"
-              aria-label={`Semaine du ${court(j)} : ${series.map((s) => `${s.nom} ${s.valeurs[i]}`).join(", ")}`}
+              aria-label={`${titre(j)} : ${series.map((s) => `${s.nom} ${valeur(s.valeurs[i])}`).join(", ")}`}
               onMouseEnter={() => setVu(i)}
               onFocus={() => setVu(i)}
               onBlur={() => setVu(undefined)}
@@ -85,16 +90,16 @@ function Colonnes({ jours, series }: { jours: string[]; series: Serie[] }) {
               ))}
               {vu === i && (
                 <span className={`pointer-events-none absolute bottom-[calc(100%+6px)] z-10 flex w-max flex-col items-start gap-[2px] rounded-[10px] bg-prune px-3 py-2 text-left text-[13px]/[18px] text-white ${i < 2 ? "left-0" : i > jours.length - 3 ? "right-0" : ""}`}>
-                  <span className="font-semibold">{`Semaine du ${court(j)}`}</span>
-                  {series.map((s) => <span key={s.nom}>{`${s.nom} : ${s.valeurs[i]}`}</span>)}
+                  <span className="font-semibold">{titre(j)}</span>
+                  {series.map((s) => <span key={s.nom}>{`${s.nom} : ${valeur(s.valeurs[i])}`}</span>)}
                 </span>
               )}
             </button>
           ))}
         </div>
       </div>
-      <div className="ml-7 flex pt-[6px]">
-        {jours.map((j, i) => <span key={j} className={`flex-1 text-center text-[11px]/[15px] text-doux ${i % 2 ? "max-lg:invisible" : ""}`}>{court(j)}</span>)}
+      <div className={`${large ? "ml-14" : "ml-7"} flex pt-[6px]`}>
+        {jours.map((j, i) => <span key={j} className={`flex-1 text-center text-[11px]/[15px] text-doux ${i % 2 && jours.length > 6 ? "max-lg:invisible" : ""}`}>{nom(j)}</span>)}
       </div>
     </div>
   );
@@ -118,6 +123,32 @@ function Barres({ lignes }: { lignes: { nom: string; n: number }[] }) {
   );
 }
 
+/** Le chiffre d’affaires : la somme des cours acceptés, puis mois par mois. */
+export function Affaires({ a }: { a: Donnees["affaires"] }) {
+  return (
+    <>
+      <section className="flex min-w-0 flex-col justify-between gap-5 rounded-[16px] bg-prune p-5 text-white lg:p-7">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-[17px]/[23px] font-semibold text-white/85">Chiffre d’affaires</h2>
+          <p className="titre text-[48px]/[52px] break-words lg:text-[68px]/[72px]">{dirhams(a.total)}</p>
+          <p className="text-[15px]/[21px] text-white/85">{a.cours ? `La somme de ${a.cours} cours ${a.cours > 1 ? "acceptés" : "accepté"}.` : "Aucun cours accepté pour l’instant."}</p>
+        </div>
+        <dl className="grid grid-cols-3 gap-3 border-t border-white/20 pt-4">
+          {[["Ce mois-ci", a.ce_mois], ["Cours donnés", a.donnes], ["Cours à venir", a.a_venir]].map(([nom, n]) => (
+            <div key={nom} className="flex min-w-0 flex-col gap-1">
+              <dt className="text-[13px]/[18px] text-white/80">{nom}</dt>
+              <dd className="text-[17px]/[23px] font-bold break-words lg:text-[20px]/[26px]">{dirhams(Number(n))}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <Cadre titre="Chiffre d’affaires par mois" sousTitre="Cours acceptés, selon la date du cours, en DH" vide={a.mois.some((x) => x.n) ? undefined : "Aucun cours accepté sur cette période."} table={{ tetes: ["Mois", "Montant"], lignes: a.mois.map((x) => [nomMois(x.mois, true), dirhams(x.n)]) }}>
+        <Colonnes large jours={a.mois.map((x) => x.mois)} nom={(j) => nomMois(j)} titre={(j) => nomMois(j, true)} valeur={dirhams} series={[{ nom: "Cours acceptés", couleur: CORAIL, valeurs: a.mois.map((x) => x.n) }]} />
+      </Cadre>
+    </>
+  );
+}
+
 export function Graphiques() {
   const { donnees: d, erreur } = useDonnees<Donnees>("admin/graphiques");
   if (!d) return <Attente erreur={erreur} />;
@@ -126,6 +157,7 @@ export function Graphiques() {
   const statuts = STATUTS.map(([cle, nom]) => ({ nom, n: d.statuts.find((s) => s.nom === cle)?.n ?? 0 }));
   return (
     <div className="grid gap-3 lg:grid-cols-2">
+      <Affaires a={d.affaires} />
       <Cadre titre="Nouvelles inscriptions" sousTitre="Par semaine, depuis deux mois" vide={i.some((x) => x.etudiants + x.mentors) ? undefined : "Aucune inscription sur cette période."} table={{ tetes: ["Semaine du", "Étudiants", "Mentors"], lignes: i.map((x) => [court(x.lundi), x.etudiants, x.mentors]) }}>
         <Colonnes jours={i.map((x) => x.lundi)} series={[{ nom: "Étudiants", couleur: CORAIL, valeurs: i.map((x) => x.etudiants) }, { nom: "Mentors", couleur: VIOLET, valeurs: i.map((x) => x.mentors) }]} />
       </Cadre>

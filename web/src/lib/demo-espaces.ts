@@ -108,6 +108,10 @@ export const DEMANDES = [
 ];
 
 export const ADMIN = {
+  affaires: {
+    total: 14540, donnes: 13500, a_venir: 1040, ce_mois: 5240, cours: 128,
+    mois: [["2026-09-01", 1200], ["2026-10-01", 2250], ["2026-11-01", 2700], ["2026-12-01", 3150], ["2027-01-01", 5240], ["2027-02-01", 0]].map(([mois, n]) => ({ mois: String(mois), n: Number(n) })),
+  },
   indicateurs: [
     { n: "128", nom: "Étudiants", detail: "+12 cette semaine" },
     { n: "14", nom: "Mentors", detail: "2 à valider" },

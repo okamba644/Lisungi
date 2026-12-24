@@ -91,7 +91,15 @@ function graphiques(): never
     $i = $parSemaine("SELECT DATE(created_at) - INTERVAL WEEKDAY(created_at) DAY AS lundi, CAST(SUM(role = 'etudiant') AS SIGNED) AS etudiants, CAST(SUM(role = 'mentor') AS SIGNED) AS mentors FROM utilisateurs WHERE role <> 'admin' AND created_at >= ? AND created_at < ? GROUP BY lundi", $s1);
     $s2 = $semaines(-4, 3);
     $s = $parSemaine("SELECT DATE(c.debut) - INTERVAL WEEKDAY(c.debut) DAY AS lundi, COUNT(*) AS n FROM seances s JOIN creneaux c ON c.id = s.creneau_id WHERE s.statut IN ('confirmee', 'terminee') AND c.debut >= ? AND c.debut < ? GROUP BY lundi", $s2);
+    // Chiffre d'affaires : le prix des cours acceptés. Un cours annulé ou refusé n'y est plus.
+    $debutMois = date('Y-m-01');
+    $moisSuivant = date('Y-m-d', strtotime("$debutMois +1 month"));
+    $mois = array_map(fn($i) => date('Y-m-d', strtotime("$debutMois " . ($i < 0 ? $i : "+$i") . ' month')), range(-4, 1));
+    $total = ligne("SELECT COALESCE(SUM(s.prix), 0) AS total, COALESCE(SUM(IF(c.fin < ?, s.prix, 0)), 0) AS donnes, COALESCE(SUM(IF(c.fin >= ?, s.prix, 0)), 0) AS a_venir, COALESCE(SUM(IF(c.debut >= ? AND c.debut < ?, s.prix, 0)), 0) AS ce_mois, COUNT(*) AS cours
+                      FROM seances s JOIN creneaux c ON c.id = s.creneau_id WHERE s.statut IN ('confirmee', 'terminee')", [date('Y-m-d H:i:s'), date('Y-m-d H:i:s'), $debutMois, $moisSuivant]);
+    $parMois = array_column(sql("SELECT DATE_FORMAT(c.debut, '%Y-%m-01') AS mois, SUM(s.prix) AS n FROM seances s JOIN creneaux c ON c.id = s.creneau_id WHERE s.statut IN ('confirmee', 'terminee') AND c.debut >= ? AND c.debut < ? GROUP BY mois", [$mois[0], date('Y-m-d', strtotime(end($mois) . ' +1 month'))])->fetchAll(), 'n', 'mois');
     repondre([
+        'affaires' => array_map(floatval(...), $total) + ['mois' => array_map(fn($m) => ['mois' => $m, 'n' => (float) ($parMois[$m] ?? 0)], $mois)],
         'inscriptions' => array_map(fn($j) => ['lundi' => $j, 'etudiants' => (int) ($i[$j]['etudiants'] ?? 0), 'mentors' => (int) ($i[$j]['mentors'] ?? 0)], $s1),
         'seances' => array_map(fn($j) => ['lundi' => $j, 'n' => (int) ($s[$j]['n'] ?? 0)], $s2),
         'filieres' => sql("SELECT filiere AS nom, COUNT(*) AS n FROM utilisateurs WHERE role = 'etudiant' AND filiere IS NOT NULL GROUP BY filiere ORDER BY n DESC, filiere")->fetchAll(),

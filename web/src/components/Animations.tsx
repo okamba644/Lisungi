@@ -66,27 +66,6 @@ export function Rideau() {
   );
 }
 
-/** Bandeau qui défile sans fin. Il s’arrête quand on passe la souris dessus. */
-export function Defile({ mots }: { mots: string[] }) {
-  return (
-    <div className="defile overflow-hidden bg-prune py-4 text-white lg:py-5">
-      <p className="sr-only">{mots.join(", ")}</p>
-      <div aria-hidden className="defile-piste flex w-max">
-        {[0, 1].map((k) => (
-          <ul key={k} className={`flex shrink-0 items-center ${k ? "defile-double" : ""}`}>
-            {mots.map((m) => (
-              <li key={m} className="flex items-center gap-6 pr-6 lg:gap-9 lg:pr-9">
-                <span className="titre text-[22px]/[28px] whitespace-nowrap lg:text-[30px]/[36px]">{m}</span>
-                <Avion className="size-5 text-saumon" />
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Questions qui s’ouvrent et se ferment en douceur, une à la fois. */
 export function Questions({ liste }: { liste: { q: string; r: string }[] }) {
   const [ouverte, setOuverte] = useState<number | null>(0);
