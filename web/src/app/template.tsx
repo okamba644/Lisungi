@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { Garde } from "@/components/Session";
 
-/** Remonté à chaque changement de page : le contenu entre en douceur. */
+/** Recréé à chaque changement de page : le nouveau contenu s’ouvre en douceur. */
 export default function Template({ children }: { children: ReactNode }) {
-  return <div className="entree"><Garde>{children}</Garde></div>;
+  return <div className="page-ouvre">{children}</div>;
 }

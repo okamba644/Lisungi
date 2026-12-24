@@ -24,8 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${inter.variable} ${bricolage.variable}`} suppressHydrationWarning>
       <head>
+        {/* Le rideau d’accueil ne s’ouvre qu’une fois. « anime » : le JavaScript marche, les blocs peuvent apparaître en descendant. */}
         {/* Évite de montrer un instant la page en français quand l’anglais est choisi. */}
-        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("lisungi-langue")==="en"){var h=document.documentElement;h.classList.add("attend-langue");setTimeout(function(){h.classList.remove("attend-langue")},2000)}}catch(e){}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("lisungi-ouvert"))document.documentElement.classList.add("deja-ouvert")}catch(e){}document.documentElement.classList.add("anime");try{if(localStorage.getItem("lisungi-langue")==="en"){var h=document.documentElement;h.classList.add("attend-langue");setTimeout(function(){h.classList.remove("attend-langue")},2000)}}catch(e){}` }} />
       </head>
       <body className="flex min-h-dvh flex-col">
         <Session>
