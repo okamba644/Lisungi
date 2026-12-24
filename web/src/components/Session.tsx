@@ -3,6 +3,10 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { SERVEUR, appeler, type CompteServeur } from "@/lib/serveur";
+import { annoncer } from "./Annonce";
+
+/** Une notification vient d’arriver : les listes affichées se relisent. */
+export const NOUVEAU = "lisungi:nouveau";
 
 /** `undefined` : on ne sait pas encore. `null` : personne n’est connecté. */
 type Etat = { compte: CompteServeur | null | undefined; changer: (c: CompteServeur | null) => void };
@@ -23,6 +27,32 @@ export function Session({ children }: { children: ReactNode }) {
       actuel = false;
     };
   }, [chemin]);
+  // Et toutes les 15 secondes, ou dès qu’on revient sur l’onglet : la cloche suit sans recharger la page.
+  const connecte = Boolean(compte);
+  const dernier = compte?.avis[0]?.id ?? 0;
+  useEffect(() => {
+    if (!SERVEUR || !connecte) return;
+    let actuel = true;
+    const relire = async () => {
+      if (document.visibilityState !== "visible") return;
+      const r = await appeler<{ compte: CompteServeur | null }>("moi").catch(() => null);
+      if (!actuel || !r) return;
+      changer(r.compte);
+      const avis = r.compte?.avis[0];
+      if (avis?.nouveau && avis.id > dernier) {
+        annoncer(avis.titre);
+        window.dispatchEvent(new Event(NOUVEAU));
+      }
+    };
+    const t = setInterval(() => void relire(), 15000);
+    const retour = () => void relire();
+    document.addEventListener("visibilitychange", retour);
+    return () => {
+      actuel = false;
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", retour);
+    };
+  }, [connecte, dernier]);
   return <Contexte.Provider value={{ compte, changer }}>{children}</Contexte.Provider>;
 }
 

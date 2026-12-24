@@ -6,7 +6,7 @@ export type OffreReelle = {
 };
 /** Fiche publique d’un mentor, telle que le serveur la donne. */
 export type Fiche = {
-  slug: string; prenom: string; nom: string; photo: string | null; nationalite: string; ville: string | null; au_maroc_depuis: number;
+  slug: string; prenom: string; nom: string; photo: string | null; nationalite: string; filiere: string | null; ville: string | null; au_maroc_depuis: number;
   formation: string; description: string; langues: string[]; disponibilites: { jour: number; de: string; a: string }[]; offres: OffreReelle[];
 };
 
@@ -19,7 +19,7 @@ export const prix = (tarif: number) => (tarif ? `${tarif} DH / h` : "Gratuit");
 export const joursDe = (f: Fiche) => f.disponibilites.map((d) => JOURS[d.jour - 1]);
 export const heuresDe = (f: Fiche) => (f.disponibilites[0] ? `${f.disponibilites[0].de}–${f.disponibilites[0].a}` : "");
 /** Il manque quoi pour que le profil donne envie ? */
-export const profilPret = (f: Fiche) => Boolean(f.photo && f.ville && f.disponibilites.length);
+export const profilPret = (f: Fiche) => Boolean(f.photo && f.ville && f.filiere && f.disponibilites.length);
 
 export const versAnnuaire = (f: Fiche): MentorAnnuaire => ({
   slug: f.slug,
@@ -28,7 +28,7 @@ export const versAnnuaire = (f: Fiche): MentorAnnuaire => ({
   prenom: f.prenom,
   photo: f.photo ?? undefined,
   etudes: f.formation,
-  filiere: f.formation,
+  filiere: f.filiere ?? "",
   pays: f.nationalite,
   ville: f.ville ?? "",
   anneesAuMaroc: new Date().getFullYear() - f.au_maroc_depuis,

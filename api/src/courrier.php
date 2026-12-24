@@ -8,6 +8,7 @@ const SUJETS = [
     'dossier-valide' => 'Ton dossier de mentor est accepté',
     'dossier-refuse' => 'Ton dossier de mentor est à corriger',
     'seance' => '', // le titre de la notification sert d'objet
+    'contact' => '',
     'essai' => 'Les e-mails de Lisungi fonctionnent',
 ];
 
@@ -86,7 +87,10 @@ function poster(string $a, string $modele, array $valeurs): void
 
     $f = 'lisungi-' . bin2hex(random_bytes(12));
     $partie = fn(string $type, string $t) => "--$f\r\nContent-Type: $type; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($t));
-    $lettre = "From: Lisungi <$compte>\r\nTo: <$a>\r\nSubject: =?UTF-8?B?" . base64_encode(SUJETS[$modele] ?: (string) ($valeurs['titre'] ?? 'Lisungi')) . "?=\r\nDate: " . date(DATE_RFC2822)
+    // Pour la page Contact : « Répondre » écrit à la personne, pas à Lisungi.
+    $vers = $valeurs['repondre'] ?? '';
+    $vers = filter_var($vers, FILTER_VALIDATE_EMAIL) && !preg_match('/[\r\n<>]/', $vers) ? "Reply-To: <$vers>\r\n" : '';
+    $lettre = "From: Lisungi <$compte>\r\nTo: <$a>\r\n{$vers}Subject: =?UTF-8?B?" . base64_encode(SUJETS[$modele] ?: (string) ($valeurs['titre'] ?? 'Lisungi')) . "?=\r\nDate: " . date(DATE_RFC2822)
         . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . '@' . substr(strrchr($compte, '@') ?: '@lisungi', 1) . ">\r\nAuto-Submitted: auto-generated\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$f\"\r\n\r\n"
         . $partie('text/plain', $simple) . $partie('text/html', $html) . "--$f--\r\n";
 

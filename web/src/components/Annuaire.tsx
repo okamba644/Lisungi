@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { MentorAnnuaire } from "@/lib/types";
+import { FILIERES, PAYS, VILLES } from "./Acces";
 import { CarteMentor } from "./CarteMentor";
 import { Icone } from "./Icones";
 import { Bouton, classesEtiquette } from "./ui";
@@ -95,9 +96,9 @@ export function Annuaire({ mentors, paysInitial = "", villeInitiale = "" }: { me
             <Icone nom="reglages" className="text-corail" />
             Filtres
           </h2>
-          <Filtre nom="Pays / communauté" tous="Tous les pays" valeur={f.pays} options={uniques([...mentors.map((m) => m.pays), ...PAYS_POPULAIRES])} onChange={changer("pays")} accent />
-          <Filtre nom="Ville au Maroc" tous="Toutes les villes" valeur={f.ville} options={uniques(mentors.map((m) => m.ville).filter(Boolean))} onChange={changer("ville")} />
-          <Filtre nom="Filière" tous="Toutes les filières" valeur={f.filiere} options={uniques(mentors.map((m) => m.filiere))} onChange={changer("filiere")} />
+          <Filtre nom="Pays / communauté" tous="Tous les pays" valeur={f.pays} options={uniques([...mentors.map((m) => m.pays), ...PAYS])} onChange={changer("pays")} accent />
+          <Filtre nom="Ville au Maroc" tous="Toutes les villes" valeur={f.ville} options={uniques([...mentors.map((m) => m.ville).filter(Boolean), ...VILLES])} onChange={changer("ville")} />
+          <Filtre nom="Filière" tous="Toutes les filières" valeur={f.filiere} options={uniques([...mentors.map((m) => m.filiere).filter(Boolean), ...FILIERES])} onChange={changer("filiere")} />
           <Filtre nom="Type d’aide" tous="Tous les services" valeur={f.aide} options={uniques(mentors.flatMap((m) => m.typesAide))} onChange={changer("aide")} />
           <fieldset className="flex flex-col gap-[6px]">
             <legend className="float-left text-[12px]/[16px] font-semibold text-doux">Pays populaires</legend>

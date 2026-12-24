@@ -4,8 +4,8 @@ import { useState } from "react";
 import { appeler, dateServeur, type Seance } from "@/lib/serveur";
 import { CHAMP } from "./Acces";
 import { annoncer } from "./Annonce";
-import { Avatar, CARTE, CadreEspace, TITRE_CARTE } from "./Espace";
-import { MENU_ADMIN_REEL } from "./AdminReel";
+import { Avatar, CARTE, TITRE_CARTE } from "./Espace";
+import { CadreAdmin } from "./AdminReel";
 import { Icone } from "./Icones";
 import { Attente, useDonnees } from "./donnees";
 import { Bouton, Etiquette } from "./ui";
@@ -55,6 +55,7 @@ function Ligne({ s, vu, remplacer }: { s: Seance; vu: "etudiant" | "mentor"; rem
         </div>
         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
           <Etiquette ton={STATUTS[s.statut].ton}>{STATUTS[s.statut].nom}</Etiquette>
+          <Bouton href={vu === "mentor" ? `/espace-mentor/messages?etudiant=${s.etudiant_id}` : `/espace-etudiant/messages?mentor=${s.mentor_slug}`} style="contour" className="px-4 py-[11px]"><Icone nom="message" />Écrire</Bouton>
           {vu === "mentor" && s.statut === "demandee" && (
             <>
               <Bouton style="contour" disabled={occupe} onClick={() => void agir("reponse", { decision: "refuser" }, "Demande refusée.")} className="px-4 py-[11px]">Refuser</Bouton>
@@ -109,7 +110,7 @@ export function SeancesAdmin() {
   const [statut, setStatut] = useState("");
   const vues = donnees?.filter((s) => (!statut || s.statut === statut) && simplifier([s.etudiant, s.mentor, s.intitule, jour(s.debut)].join(" ")).includes(simplifier(q.trim()))) ?? [];
   return (
-    <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Séances">
+    <CadreAdmin actif="Séances">
       <header className="flex flex-col gap-2">
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Les séances.</h1>
         <p className="text-[15px]/[21px] text-doux lg:text-[17px]/[23px]">Qui a pris cours, avec quel mentor, quel jour et à quelle heure.</p>
@@ -154,6 +155,6 @@ export function SeancesAdmin() {
           </section>
         </>
       )}
-    </CadreEspace>
+    </CadreAdmin>
   );
 }

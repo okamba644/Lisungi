@@ -68,7 +68,7 @@ export function Traduction() {
       };
       const noeud = (n: Node) => {
         if (n.nodeType === Node.TEXT_NODE) {
-          if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement?.tagName ?? "")) return;
+          if (/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement?.tagName ?? "") || n.parentElement?.closest("[translate=no]")) return;
           const en = traduire(n.nodeValue ?? "");
           if (en !== n.nodeValue) n.nodeValue = en;
         } else if (n instanceof Element) {

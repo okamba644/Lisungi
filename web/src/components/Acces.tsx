@@ -11,6 +11,7 @@ import { Bouton } from "./ui";
 
 export const CHAMP = "h-[47px] w-full rounded-[10px] border border-ligne bg-page px-[14px] text-[15px]/[20px] font-medium placeholder:font-normal placeholder:text-doux";
 
+export const FILIERES = ["Informatique", "Développement web et mobile", "Réseaux et télécoms", "Cybersécurité", "Data et intelligence artificielle", "Mathématiques", "Physique", "Chimie", "Biologie", "Génie civil", "Génie électrique", "Génie mécanique", "Génie industriel", "Architecture", "Agronomie", "Environnement", "Médecine", "Pharmacie", "Médecine dentaire", "Soins infirmiers", "Économie", "Gestion", "Management", "Comptabilité et finance", "Marketing", "Commerce international", "Logistique et transport", "Ressources humaines", "Banque et assurance", "Droit", "Sciences politiques", "Relations internationales", "Sociologie et psychologie", "Lettres et langues", "Traduction", "Journalisme et communication", "Enseignement", "Arts et design", "Audiovisuel et cinéma", "Tourisme et hôtellerie", "Sport", "Classes préparatoires", "Lycée", "Autre filière"];
 /** Les 54 pays d’Afrique. */
 export const PAYS = ["Afrique du Sud", "Algérie", "Angola", "Bénin", "Botswana", "Burkina Faso", "Burundi", "Cameroun", "Cap-Vert", "Centrafrique", "Comores", "Congo-Brazzaville", "Côte d’Ivoire", "Djibouti", "Égypte", "Érythrée", "Eswatini", "Éthiopie", "Gabon", "Gambie", "Ghana", "Guinée", "Guinée-Bissau", "Guinée équatoriale", "Kenya", "Lesotho", "Liberia", "Libye", "Madagascar", "Malawi", "Mali", "Maroc", "Maurice", "Mauritanie", "Mozambique", "Namibie", "Niger", "Nigeria", "Ouganda", "RDC", "Rwanda", "Sao Tomé-et-Principe", "Sénégal", "Seychelles", "Sierra Leone", "Somalie", "Soudan", "Soudan du Sud", "Tanzanie", "Tchad", "Togo", "Tunisie", "Zambie", "Zimbabwe"];
 /** De cette année jusqu’à 1980. */
@@ -247,7 +248,7 @@ export function CompleterProfil() {
           <Champ nom="Nom" cle="nom" exemple="Ton nom" valeur={google ? "Mavoungou" : undefined} requis />
           <Liste nom="Nationalité" cle="nationalite" options={PAYS} invite="Choisis ton pays" />
           <Liste nom="Au Maroc depuis" cle="au_maroc_depuis" options={ANNEES} invite="Choisis l’année" />
-          <Champ nom="Filière" cle="filiere" exemple="Informatique" requis />
+          <Liste nom="Filière" cle="filiere" options={FILIERES} invite="Choisis ta filière" />
           <Liste nom="Ville au Maroc" cle="ville" options={["Rabat", "Casablanca", "Fès", "Marrakech", "Autre ville"]} />
         </div>
         <AccepterPolitique />

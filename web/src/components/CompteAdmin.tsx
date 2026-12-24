@@ -3,10 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { appeler, type CompteGere } from "@/lib/serveur";
-import { ANNEES, CHAMP, Champ, Liste, PAYS, VILLES } from "./Acces";
-import { MENU_ADMIN_REEL } from "./AdminReel";
+import { ANNEES, CHAMP, FILIERES, Champ, Liste, PAYS, VILLES } from "./Acces";
+import { CadreAdmin } from "./AdminReel";
 import { annoncer } from "./Annonce";
-import { CadreEspace } from "./Espace";
 import { BLOC, TITRE } from "./FormulaireOffre";
 import { Attente, useDonnees } from "./donnees";
 import { Bouton, Etiquette } from "./ui";
@@ -19,7 +18,7 @@ export function CompteAdmin() {
   const role = donnees?.role ?? (q.get("role") === "mentor" ? "mentor" : "etudiant");
   const nom = role === "mentor" ? "mentor" : "étudiant";
   return (
-    <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif={role === "mentor" ? "Mentors" : "Étudiants"}>
+    <CadreAdmin actif={role === "mentor" ? "Mentors" : "Étudiants"}>
       <Bouton href={role === "mentor" ? "/admin/mentors?voir=traites" : "/admin/etudiants"} style="carre" className="self-start px-[14px] py-[11px]">{"←  Retour à la liste"}</Bouton>
       <header className="flex flex-col items-start gap-2">
         <h1 className="titre max-w-full text-[37px]/[39px] break-words lg:text-[52px]/[55px]">{id ? (donnees ? `${donnees.prenom} ${donnees.nom}`.trim() || donnees.email : "Un compte") : `Ajouter un ${nom}.`}</h1>
@@ -31,7 +30,7 @@ export function CompteAdmin() {
           {donnees && <Actions c={donnees} remplacer={remplacer} />}
         </>
       )}
-    </CadreEspace>
+    </CadreAdmin>
   );
 }
 
@@ -62,7 +61,7 @@ function Fiche({ c, role }: { c?: CompteGere; role: "etudiant" | "mentor" }) {
           <Liste nom="Ville au Maroc" cle="ville" options={VILLES} valeur={c?.ville ?? undefined} />
           <Liste nom="Nationalité" cle="nationalite" options={PAYS} valeur={c?.nationalite ?? undefined} invite="Choisis un pays" />
           <Liste nom="Au Maroc depuis" cle="au_maroc_depuis" options={ANNEES} valeur={c?.au_maroc_depuis ? String(c.au_maroc_depuis) : undefined} invite="Choisis l’année" />
-          {role === "etudiant" && <Champ nom="Filière" cle="filiere" valeur={c?.filiere ?? undefined} requis />}
+          <Liste nom="Filière" cle="filiere" options={FILIERES} valeur={c?.filiere ?? undefined} invite="Choisis une filière" />
           {role === "mentor" && (!c || c.dossier) && <Champ nom="Formation" cle="formation" valeur={c?.formation ?? undefined} requis />}
         </div>
         {role === "mentor" && (!c || c.dossier) && (

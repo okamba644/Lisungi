@@ -89,11 +89,12 @@ Pour le voir sur un téléphone du même Wi-Fi : `npm run telephone`, puis ouvre
 - l'annuaire, le profil et les offres des mentors ;
 - la réservation d'une séance : demande, réponse du mentor, annulation ;
 - l'admin : étudiants, mentors (ajouter, modifier, bloquer, supprimer) et séances ;
+- la messagerie privée, chiffrée dans la base (la clé est dans le volume `donnees_api` : sauvegarder les deux volumes) ;
+- le formulaire de contact, reçu dans l'admin et par e-mail ;
 - les paramètres du compte et la langue (français, anglais).
 
 ## Pas encore réel
 
 - la connexion avec Google et le mot de passe oublié ;
-- la messagerie, le paiement et les factures ;
-- le formulaire de contact ;
+- le paiement et les factures ;
 - les loisirs : ce sont encore des activités d'exemple.

@@ -4,19 +4,14 @@ import type { CSSProperties } from "react";
 import { appeler } from "@/lib/serveur";
 import { CATEGORIES, FORMATS, heuresDe, joursDe, prix, profilPret, type Fiche, type OffreReelle } from "@/lib/mentors-reels";
 import { annoncer } from "./Annonce";
-import { Avatar, CARTE, CadreEspace, TITRE_CARTE, type LienEspace } from "./Espace";
+import { Avatar, CARTE, CadreEspace, TITRE_CARTE } from "./Espace";
 import { Icone, Trajet } from "./Icones";
 import { MesSeances } from "./Seances";
 import { useSession } from "./Session";
 import { Attente, useDonnees } from "./donnees";
+import { useMenuMentor } from "./menus";
 import { Bouton, Etiquette } from "./ui";
 import { useState } from "react";
-
-export const MENU_REEL: LienEspace[] = [
-  { href: "/espace-mentor", nom: "Vue d’ensemble" },
-  { href: "/espace-mentor/profil", nom: "Mon profil" },
-  { href: "/espace-mentor/proposer", nom: "Créer une offre" },
-];
 
 /* Confettis : position (en %), taille, couleur, angle. Ils tombent une fois, puis restent en décor. */
 const CONFETTIS = [
@@ -61,7 +56,7 @@ function Bienvenue({ f }: { f: Fiche }) {
 function Depart({ f }: { f: Fiche }) {
   const etapes = [
     { nom: "Dossier accepté", texte: "Bravo, tu fais partie des mentors.", fait: true, lien: "", bouton: "" },
-    { nom: "Complète ton profil", texte: "Ta photo, ta ville, ta présentation et tes horaires.", fait: profilPret(f), lien: "/espace-mentor/profil", bouton: "Compléter" },
+    { nom: "Complète ton profil", texte: "Ta photo, ta filière, ta ville et tes horaires.", fait: profilPret(f), lien: "/espace-mentor/profil", bouton: "Compléter" },
     { nom: "Crée ta première offre", texte: "Ce que tu enseignes, ton tarif, en ligne ou en présentiel.", fait: f.offres.length > 0, lien: "/espace-mentor/proposer", bouton: "Créer" },
   ];
   const faites = etapes.filter((e) => e.fait).length;
@@ -108,8 +103,9 @@ function Offre({ o, remplacer }: { o: OffreReelle; remplacer: (f: Fiche) => void
 export function AccueilMentor() {
   const { donnees: f, erreur, remplacer } = useDonnees<Fiche>("mentor");
   const { compte } = useSession();
+  const menu = useMenuMentor();
   return (
-    <CadreEspace titre="Espace mentor" menu={MENU_REEL} actif="Vue d’ensemble">
+    <CadreEspace titre="Espace mentor" menu={menu} actif="Vue d’ensemble">
       {!f ? (
         <>
           <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">{`Bonjour, ${compte?.prenom} !`}</h1>

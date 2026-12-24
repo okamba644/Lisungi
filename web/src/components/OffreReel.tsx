@@ -5,11 +5,11 @@ import { useState } from "react";
 import { CATEGORIES, DUREES, type Fiche, type OffreReelle } from "@/lib/mentors-reels";
 import { appeler } from "@/lib/serveur";
 import { CHAMP, Champ, Liste, VILLES } from "./Acces";
-import { MENU_REEL } from "./AccueilMentor";
 import { annoncer } from "./Annonce";
 import { CadreEspace } from "./Espace";
 import { BLOC, CHOIX, ETAT, LANGUES, Plusieurs, TITRE } from "./FormulaireOffre";
 import { Attente, useDonnees } from "./donnees";
+import { useMenuMentor } from "./menus";
 import { Bouton } from "./ui";
 
 const CHOIX_FORMAT = [
@@ -20,11 +20,12 @@ const CHOIX_FORMAT = [
 
 /** Créer une offre, ou modifier la sienne : /espace-mentor/proposer?offre=12 */
 export function OffreReel() {
+  const menu = useMenuMentor();
   const id = Number(useSearchParams().get("offre")) || 0;
   const { donnees: f, erreur } = useDonnees<Fiche>("mentor");
   const offre = f?.offres.find((o) => o.id === id);
   return (
-    <CadreEspace titre="Espace mentor" menu={MENU_REEL} actif={id ? "" : "Créer une offre"}>
+    <CadreEspace titre="Espace mentor" menu={menu} actif={id ? "" : "Créer une offre"}>
       <header className="flex flex-col gap-2">
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">{id ? "Modifie ton offre." : "Crée ton offre."}</h1>
         <p className="text-[15px]/[21px] text-doux lg:text-[17px]/[23px]">Un cours, une langue ou un loisir : dis ce que tu proposes et à quel prix.</p>

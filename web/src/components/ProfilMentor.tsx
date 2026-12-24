@@ -3,23 +3,24 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { joursDe, type Fiche } from "@/lib/mentors-reels";
-import { CHAMP, Champ, Liste, VILLES } from "./Acces";
-import { MENU_REEL } from "./AccueilMentor";
+import { CHAMP, Champ, FILIERES, Liste, VILLES } from "./Acces";
 import { annoncer } from "./Annonce";
 import { CadreEspace } from "./Espace";
 import { BLOC, JOURS, LANGUES, Plusieurs, TITRE } from "./FormulaireOffre";
 import { PhotoProfil } from "./PhotoProfil";
 import { Attente, useDonnees } from "./donnees";
+import { useMenuMentor } from "./menus";
 import { useEnvoi } from "./envoi";
 import { Bouton } from "./ui";
 
 export function ProfilMentor() {
+  const menu = useMenuMentor();
   const router = useRouter();
   const { donnees: f, erreur: souci } = useDonnees<Fiche>("mentor");
   const { envoyer, erreur, occupe } = useEnvoi();
   const [photo, setPhoto] = useState<Blob>();
   return (
-    <CadreEspace titre="Espace mentor" menu={MENU_REEL} actif="Mon profil">
+    <CadreEspace titre="Espace mentor" menu={menu} actif="Mon profil">
       <header className="flex flex-col gap-2">
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Mon profil.</h1>
         <p className="text-[15px]/[21px] text-doux lg:text-[17px]/[23px]">C’est ce que les étudiants voient avant de te choisir.</p>
@@ -39,7 +40,10 @@ export function ProfilMentor() {
           <section className={BLOC}>
             <h2 className={TITRE}>Toi</h2>
             <PhotoProfil actuelle={f.photo ?? undefined} changer={setPhoto} />
-            <Liste nom="Ta ville" cle="ville" options={VILLES} valeur={f.ville ?? undefined} />
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Liste nom="Filière" cle="filiere" options={FILIERES} valeur={f.filiere ?? undefined} invite="Choisis ta filière" />
+              <Liste nom="Ta ville" cle="ville" options={VILLES} valeur={f.ville ?? undefined} />
+            </div>
             <label className="flex flex-col gap-[6px]">
               <span className="text-[14px]/[19px] font-semibold">Présentation</span>
               <textarea name="description" required maxLength={3000} defaultValue={f.description} className={`${CHAMP.replace("h-[47px]", "h-[140px]")} resize-none py-3`} />

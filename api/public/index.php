@@ -11,6 +11,8 @@ require __DIR__ . '/../src/mentors.php';
 require __DIR__ . '/../src/admin.php';
 require __DIR__ . '/../src/gestion.php';
 require __DIR__ . '/../src/seances.php';
+require __DIR__ . '/../src/messages.php';
+require __DIR__ . '/../src/contact.php';
 require __DIR__ . '/../src/parametres.php';
 
 try {
@@ -62,6 +64,14 @@ try {
         'POST /api/seances/#/reponse' => repondreDemande($n),
         'POST /api/seances/#/annuler' => annulerSeance($n),
         'GET /api/admin/seances' => toutesLesSeances(),
+        'GET /api/conversations' => mesConversations(),
+        'POST /api/conversations' => ouvrirConversation(),
+        'GET /api/conversations/#' => lireConversation($n),
+        'POST /api/conversations/#/messages' => ecrire($n),
+        'POST /api/contact' => contacter(),
+        'GET /api/admin/messages' => messagesRecus(),
+        'POST /api/admin/messages/#' => traiterMessage($n),
+        'POST /api/admin/messages/#/supprimer' => supprimerMessage($n),
         'GET /api/admin/resume' => resume(),
         'GET /api/admin/etudiants' => etudiants(),
         'GET /api/admin/dossiers' => dossiers(),

@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ANNEES, AccepterPolitique, CHAMP, Champ, Liste, PAYS } from "./Acces";
+import { ANNEES, AccepterPolitique, CHAMP, Champ, FILIERES, Liste, PAYS } from "./Acces";
 import { BLOC, JOURS, LANGUES, Plusieurs, TITRE } from "./FormulaireOffre";
 import { Icone } from "./Icones";
 import { SERVEUR } from "@/lib/serveur";
@@ -39,6 +39,7 @@ export function DossierMentor() {
 
       <section className={BLOC}>
         <h2 className={TITRE}>Ton parcours</h2>
+        <Liste nom="Filière" cle="filiere" options={FILIERES} invite="Choisis ta filière" />
         <Champ nom="Formation" cle="formation" exemple="Master 2 en comptabilité, Fès" requis />
         <label className="flex flex-col gap-[6px]">
           <span className="text-[14px]/[19px] font-semibold">Description</span>

@@ -8,7 +8,7 @@ const TYPES_DIPLOME = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image
 function arrivee(): int
 {
     $v = (string) texte('au_maroc_depuis', 'Au Maroc depuis', 20);
-    return preg_match('/^\d{4}$/', $v) && (int) $v >= 1950 && (int) $v <= (int) date('Y') ? (int) $v : throw new Refus(422, 'Choisis l’année de ton arrivée au Maroc.');
+    return preg_match('/^\d{4}$/', $v) && (int) $v >= 1980 && (int) $v <= (int) date('Y') ? (int) $v : throw new Refus(422, 'Choisis l’année de ton arrivée au Maroc.');
 }
 
 function politique(): void
@@ -140,6 +140,7 @@ function envoyerDossier(): never
     $nom = texte('nom', 'Nom', 100);
     $nationalite = texte('nationalite', 'Nationalité', 100);
     $arrivee = arrivee();
+    $filiere = texte('filiere', 'Filière', 150);
     $formation = texte('formation', 'Formation', 190);
     $description = texte('description', 'Description', 3000);
     [$langues, $jours, $de, $a] = horairesRecus();
@@ -154,9 +155,9 @@ function envoyerDossier(): never
     $poses = [];
     $anciens = [];
     try {
-        ensemble(function () use ($u, $prenom, $nom, $nationalite, $arrivee, $formation, $description, $langues, $jours, $de, $a, $diplomes, $range, $photo, $album, &$poses, &$anciens) {
+        ensemble(function () use ($u, $prenom, $nom, $nationalite, $arrivee, $filiere, $formation, $description, $langues, $jours, $de, $a, $diplomes, $range, $photo, $album, &$poses, &$anciens) {
             $id = $u['id'];
-            sql('UPDATE utilisateurs SET prenom = ?, nom = ?, nationalite = ?, au_maroc_depuis = ?, profil_complet = 1, politique_acceptee_le = COALESCE(politique_acceptee_le, NOW()) WHERE id = ?', [$prenom, $nom, $nationalite, $arrivee, $id]);
+            sql('UPDATE utilisateurs SET prenom = ?, nom = ?, nationalite = ?, au_maroc_depuis = ?, filiere = ?, profil_complet = 1, politique_acceptee_le = COALESCE(politique_acceptee_le, NOW()) WHERE id = ?', [$prenom, $nom, $nationalite, $arrivee, $filiere, $id]);
             sql("INSERT INTO dossiers_mentors (utilisateur_id, formation, description, statut, envoye_le) VALUES (?, ?, ?, 'a_valider', NOW())
                  ON DUPLICATE KEY UPDATE formation = VALUES(formation), description = VALUES(description), statut = 'a_valider', envoye_le = NOW(), motif_refus = NULL, traite_par = NULL, traite_le = NULL", [$id, $formation, $description]);
             $dossier = (int) ligne('SELECT id FROM dossiers_mentors WHERE utilisateur_id = ?', [$id])['id'];
@@ -183,6 +184,8 @@ function envoyerDossier(): never
     foreach ($anciens as $p) @unlink("$range/" . basename($p));
     if ($photo) retirerPhoto($u['photo']);
     courrier($u['email'], 'dossier-recu', ['prenom' => (string) $prenom]);
+    foreach (sql("SELECT email, prenom FROM utilisateurs WHERE role = 'admin' AND actif = 1")->fetchAll() as $admin)
+        courrier($admin['email'], 'seance', ['titre' => 'Nouveau dossier de mentor', 'prenom' => $admin['prenom'], 'texte' => "$prenom $nom vient d’envoyer son dossier. Connecte-toi pour le lire, puis l’accepter ou le refuser."]);
     // Pas encore mentor : on le déconnecte. Il pourra entrer une fois le dossier traité.
     sortir();
     repondre(['compte' => null, 'vers' => '/inscription/mentor/verification/'], 201);

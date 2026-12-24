@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { type CompteServeur } from "@/lib/serveur";
-import { Champ, Liste, VILLES } from "./Acces";
+import { Champ, FILIERES, Liste, VILLES } from "./Acces";
 import { annoncer } from "./Annonce";
 import { CadreEspace, type LienEspace } from "./Espace";
 import { BLOC, CHOIX, ETAT, TITRE } from "./FormulaireOffre";
@@ -56,7 +56,7 @@ function Profil({ c }: { c: CompteServeur }) {
         <Champ nom="Prénom" cle="prenom" valeur={c.prenom} requis />
         <Champ nom="Nom" cle="nom" valeur={c.nom} requis />
         {c.role !== "admin" && <Liste nom="Ville au Maroc" cle="ville" options={VILLES} valeur={c.ville ?? undefined} />}
-        {c.role === "etudiant" && <Champ nom="Filière" cle="filiere" valeur={c.filiere ?? undefined} requis />}
+        {c.role === "etudiant" && <Liste nom="Filière" cle="filiere" options={FILIERES} valeur={c.filiere ?? undefined} invite="Choisis ta filière" />}
       </div>
       <p className="text-[14px]/[20px] text-doux">{`Ton adresse e-mail : ${c.email}. Pour la changer, écris à l’équipe Lisungi.`}</p>
       {c.role === "mentor" && <Link href="/espace-mentor/profil" className="text-[14px]/[20px] font-semibold text-brique underline underline-offset-2">Modifier ma présentation et mes horaires</Link>}

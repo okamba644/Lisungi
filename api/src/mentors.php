@@ -21,7 +21,7 @@ function donnerAdresse(array $u): void
 /** Ce que tout le monde peut voir d'un mentor. Jamais son e-mail ni ses diplômes. */
 function fiches(string $condition = '1 = 1', array $valeurs = []): array
 {
-    $mentors = sql("SELECT u.id, u.slug, u.prenom, u.nom, u.photo, u.nationalite, u.ville, u.au_maroc_depuis, d.formation, d.description
+    $mentors = sql("SELECT u.id, u.slug, u.prenom, u.nom, u.photo, u.nationalite, u.filiere, u.ville, u.au_maroc_depuis, d.formation, d.description
                       FROM utilisateurs u JOIN dossiers_mentors d ON d.utilisateur_id = u.id
                      WHERE u.role = 'mentor' AND u.actif = 1 AND d.statut = 'valide' AND u.slug IS NOT NULL AND $condition
                      ORDER BY EXISTS (SELECT 1 FROM offres o WHERE o.mentor_id = u.id AND o.publiee = 1) DESC, d.traite_le DESC LIMIT 500", $valeurs)->fetchAll();
@@ -99,14 +99,15 @@ function garderProfil(): never
 {
     $u = mentorValide();
     $ville = villeRecue();
+    $filiere = texte('filiere', 'Filière', 150);
     $description = texte('description', 'Présentation', 3000);
     [$langues, $jours, $de, $a] = horairesRecus();
     $photo = photoRecue();
     if (!$photo && !$u['photo']) throw new Refus(422, 'Ajoute ta photo de profil.');
     $album = album();
     try {
-        ensemble(function () use ($u, $ville, $description, $langues, $jours, $de, $a, $photo, $album) {
-            sql('UPDATE utilisateurs SET ville = ? WHERE id = ?', [$ville, $u['id']]);
+        ensemble(function () use ($u, $ville, $filiere, $description, $langues, $jours, $de, $a, $photo, $album) {
+            sql('UPDATE utilisateurs SET ville = ?, filiere = ? WHERE id = ?', [$ville, $filiere, $u['id']]);
             sql('UPDATE dossiers_mentors SET description = ? WHERE utilisateur_id = ?', [$description, $u['id']]);
             garderHoraires((int) $u['id'], $langues, $jours, $de, $a);
             if ($photo) garderPhoto((int) $u['id'], $photo, $album);

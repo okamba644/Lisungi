@@ -2,21 +2,29 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { appeler, dateServeur, type DossierComplet, type DossierResume, type EtudiantResume, type Statut } from "@/lib/serveur";
+import { useState, type ReactNode } from "react";
+import { appeler, dateServeur, type CompteServeur, type DossierComplet, type DossierResume, type EtudiantResume, type Statut } from "@/lib/serveur";
+import { annoncer } from "./Annonce";
 import { DecisionDossier } from "./DecisionDossier";
 import { Avatar, CARTE, CadreEspace, TITRE_CARTE } from "./Espace";
 import { JOURS } from "./FormulaireOffre";
 import { Icone } from "./Icones";
+import { useSession } from "./Session";
 import { Attente, useDonnees } from "./donnees";
 import { Bouton, Etiquette } from "./ui";
 
-export const MENU_ADMIN_REEL = [
-  { href: "/admin", nom: "Résumé" },
-  { href: "/admin/etudiants", nom: "Étudiants" },
-  { href: "/admin/mentors", nom: "Mentors" },
-  { href: "/admin/seances", nom: "Séances" },
-];
+/** Cadre des pages du super admin, avec le nombre de messages à traiter. */
+export function CadreAdmin({ actif, children }: { actif: string; children: ReactNode }) {
+  const { compte } = useSession();
+  const menu = [
+    { href: "/admin", nom: "Résumé" },
+    { href: "/admin/etudiants", nom: "Étudiants" },
+    { href: "/admin/mentors", nom: "Mentors" },
+    { href: "/admin/seances", nom: "Séances" },
+    { href: "/admin/messages", nom: "Messages", compte: compte?.messages },
+  ];
+  return <CadreEspace titre="Super admin" menu={menu} actif={actif}>{children}</CadreEspace>;
+}
 const STATUTS: Record<Statut, { nom: string; ton: "sable" | "rose" | "contour" }> = {
   a_valider: { nom: "À valider", ton: "sable" },
   valide: { nom: "Validé", ton: "rose" },
@@ -53,7 +61,7 @@ export function ResumeReel() {
   const { donnees: dossiers } = useDonnees<DossierResume[]>("admin/dossiers");
   const n = r?.a_valider ?? 0;
   return (
-    <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Résumé">
+    <CadreAdmin actif="Résumé">
       <section className="flex flex-col gap-[9px] rounded-[18px] bg-prune p-[18px] text-white">
         <Etiquette ton="sable" taille="px-[10px] py-[5px]">SUPER ADMIN</Etiquette>
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Toute l’activité.</h1>
@@ -80,7 +88,57 @@ export function ResumeReel() {
           <ListeDossiers dossiers={dossiers.filter((d) => d.statut === "a_valider")} vide="Les nouveaux dossiers arriveront ici." />
         </section>
       )}
-    </CadreEspace>
+    </CadreAdmin>
+  );
+}
+
+type MessageContact = { id: number; nom: string; email: string; sujet: string | null; texte: string; traite: number; le: string };
+
+/** Ce que les gens écrivent depuis la page Contact. */
+export function MessagesReel() {
+  const { donnees, erreur, remplacer } = useDonnees<MessageContact[]>("admin/messages");
+  const { changer } = useSession();
+  const [sur, setSur] = useState(0);
+  const agir = async (chemin: string, corps: object, mot: string) => {
+    try {
+      remplacer(await appeler<MessageContact[]>(`admin/messages/${chemin}`, corps));
+      annoncer(mot);
+      changer((await appeler<{ compte: CompteServeur | null }>("moi")).compte);
+    } catch (e) {
+      annoncer((e as Error).message);
+    }
+    setSur(0);
+  };
+  return (
+    <CadreAdmin actif="Messages">
+      <header className="flex flex-col gap-2">
+        <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Messages reçus.</h1>
+        <p className="text-[15px]/[21px] text-doux lg:text-[17px]/[23px]">Tout ce qui est envoyé depuis la page Contact.</p>
+      </header>
+      {!donnees ? <Attente erreur={erreur} /> : (
+        <section className={CARTE}>
+          {donnees.length === 0 && <p className="text-[15px]/[22px] text-doux">Aucun message pour l’instant.</p>}
+          <ul className="flex flex-col">
+            {donnees.map((m) => (
+              <li key={m.id} className="flex flex-col gap-3 border-t border-ligne py-4 first:border-t-0 first:pt-1 last:pb-0">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className="text-[16px]/[22px] font-bold break-words">{m.nom}</p>
+                  {m.sujet && <Etiquette ton={m.traite ? "contour" : "sable"}>{m.sujet}</Etiquette>}
+                  {m.traite ? <Etiquette>Traité</Etiquette> : null}
+                </div>
+                <p translate="no" className="text-[15px]/[23px] break-words whitespace-pre-line">{m.texte}</p>
+                <p className="text-[13px]/[18px] break-all text-doux">{`${m.email} · ${dateServeur(m.le)}`}</p>
+                <div className="flex flex-wrap gap-2">
+                  <a href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(`Lisungi : ${m.sujet ?? "ton message"}`)}`} className="rounded-full bg-corail px-4 py-[11px] text-[14px]/[19px] font-semibold text-white hover:bg-brique">Répondre</a>
+                  <Bouton style="contour" onClick={() => void agir(String(m.id), { traite: !m.traite }, m.traite ? "Message à traiter." : "Message traité.")} className="px-4 py-[11px]">{m.traite ? "Remettre à traiter" : "Marquer comme traité"}</Bouton>
+                  <Bouton style={sur === m.id ? "plein" : "contour"} onClick={() => (sur === m.id ? void agir(`${m.id}/supprimer`, {}, "Message supprimé.") : setSur(m.id))} className="px-4 py-[11px]">{sur === m.id ? "Oui, supprimer" : "Supprimer"}</Bouton>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </CadreAdmin>
   );
 }
 
@@ -94,7 +152,7 @@ export function DossiersReel() {
     { nom: "Déjà traités", lien: "/admin/mentors?voir=traites", n: finis.length, actif: traites },
   ];
   return (
-    <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Mentors">
+    <CadreAdmin actif="Mentors">
       <header className="flex flex-col gap-2">
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Dossiers des mentors.</h1>
         <p className="text-[15px]/[21px] text-doux lg:text-[17px]/[23px]">Chaque personne qui s’inscrit comme mentor arrive ici. Son espace s’ouvre quand tu valides.</p>
@@ -117,7 +175,7 @@ export function DossiersReel() {
       ) : (
         <Attente erreur={erreur} />
       )}
-    </CadreEspace>
+    </CadreAdmin>
   );
 }
 
@@ -129,7 +187,7 @@ export function EtudiantsReel() {
   const cherche = simplifier(q.trim());
   const vus = donnees?.filter((e) => simplifier([e.prenom, e.nom, e.email, e.nationalite, e.filiere, e.ville].join(" ")).includes(cherche)) ?? [];
   return (
-    <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Étudiants">
+    <CadreAdmin actif="Étudiants">
       <header className="flex flex-col gap-2">
         <h1 className="titre text-[37px]/[39px] lg:text-[52px]/[55px]">Les étudiants.</h1>
         <p className="text-[15px]/[21px] text-doux lg:text-[17px]/[23px]">Toutes les personnes inscrites comme étudiant, les plus récentes en premier.</p>
@@ -171,7 +229,7 @@ export function EtudiantsReel() {
       ) : (
         <Attente erreur={erreur} />
       )}
-    </CadreEspace>
+    </CadreAdmin>
   );
 }
 
@@ -182,10 +240,10 @@ export function DossierReel() {
   const { donnees: d, erreur, remplacer } = useDonnees<DossierComplet>(/^\d+$/.test(id) ? `admin/dossiers/${id}` : null);
   if (!d)
     return (
-      <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Mentors">
+      <CadreAdmin actif="Mentors">
         <Attente erreur={/^\d+$/.test(id) ? erreur : "Choisis un dossier dans la liste."} />
         <Bouton href="/admin/mentors" style="carre" className="self-start px-[14px] py-[11px]">{"←  Retour aux dossiers"}</Bouton>
-      </CadreEspace>
+      </CadreAdmin>
     );
   const infos = [
     { nom: "Nationalité", valeur: d.nationalite },
@@ -197,7 +255,7 @@ export function DossierReel() {
     { nom: "Adresse e-mail", valeur: d.email },
   ];
   return (
-    <CadreEspace titre="Super admin" menu={MENU_ADMIN_REEL} actif="Mentors">
+    <CadreAdmin actif="Mentors">
       <div className="flex flex-wrap gap-2">
         <Bouton href="/admin/mentors" style="carre" className="px-[14px] py-[11px]">{"←  Retour aux dossiers"}</Bouton>
         <Bouton href={`/admin/compte?id=${d.compte}`} style="carre" className="px-[14px] py-[11px]">Modifier ce mentor</Bouton>
@@ -259,6 +317,6 @@ export function DossierReel() {
           </section>
         )}
       </div>
-    </CadreEspace>
+    </CadreAdmin>
   );
 }

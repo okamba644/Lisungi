@@ -83,7 +83,7 @@ function reserver(): never
 }
 
 const SEANCES = "SELECT s.id, s.statut, s.format, s.message, CAST(s.prix AS DOUBLE) AS prix, s.motif_annulation AS motif, s.created_at AS demandee_le, c.debut, c.fin,
-        o.intitule, o.ville, o.lieu, e.id AS etudiant_id, CONCAT(e.prenom, ' ', e.nom) AS etudiant, e.photo AS etudiant_photo, m.id AS mentor_id, CONCAT(m.prenom, ' ', m.nom) AS mentor, m.photo AS mentor_photo
+        o.intitule, o.ville, o.lieu, e.id AS etudiant_id, CONCAT(e.prenom, ' ', e.nom) AS etudiant, e.photo AS etudiant_photo, m.id AS mentor_id, CONCAT(m.prenom, ' ', m.nom) AS mentor, m.slug AS mentor_slug, m.photo AS mentor_photo
    FROM seances s JOIN creneaux c ON c.id = s.creneau_id JOIN offres o ON o.id = s.offre_id JOIN utilisateurs e ON e.id = s.etudiant_id JOIN utilisateurs m ON m.id = o.mentor_id";
 
 /** Une séance confirmée dont l'heure est passée devient « terminée ». Une demande restée sans réponse est refusée. */

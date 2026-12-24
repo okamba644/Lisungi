@@ -154,6 +154,7 @@ function moi(): ?array
         [$_SESSION['id']],
     );
     if (!$u || enAttente($u) || !hash_equals(marque($u['mot_de_passe']), (string) ($_SESSION['marque'] ?? ''))) return null;
+    sql('UPDATE utilisateurs SET vu_le = NOW() WHERE id = ? AND (vu_le IS NULL OR vu_le < NOW() - INTERVAL 1 MINUTE)', [$u['id']]);
     return $u;
 }
 
@@ -193,6 +194,7 @@ function compte(?array $u): ?array
     return [
         'prenom' => $u['prenom'], 'nom' => $u['nom'], 'email' => $u['email'], 'role' => $u['role'], 'photo' => $u['photo'],
         'ville' => $u['ville'], 'filiere' => $u['filiere'], 'langue' => $u['langue'], 'avis_messages' => (bool) $u['avis_messages'], 'avis_seances' => (bool) $u['avis_seances'],
+        'messages' => $u['role'] === 'admin' ? (int) ligne('SELECT COUNT(*) AS n FROM messages_contact WHERE traite_le IS NULL')['n'] : nonLus((int) $u['id']),
         'espace' => espace($u), 'statut' => $u['statut'], 'motif' => $u['motif_refus'],
         'avis' => array_map(fn($a) => ['id' => (int) $a['id'], 'titre' => $a['titre'], 'texte' => $a['texte'], 'type' => $a['type'], 'lien' => $a['lien'] ?? espace($u), 'nouveau' => (bool) $a['nouveau'], 'le' => $a['created_at']], $avis),
     ];

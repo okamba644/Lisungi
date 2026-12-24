@@ -1,8 +1,9 @@
 "use client";
 
-import { CadreEspace, type LienEspace } from "./Espace";
+import { CadreEspace } from "./Espace";
 import { MesSeances } from "./Seances";
 import { useSession } from "./Session";
+import { useMenuEtudiant } from "./menus";
 import { Bouton, Etiquette } from "./ui";
 
 const TEXTES = {
@@ -11,11 +12,11 @@ const TEXTES = {
   },
 };
 
-/** Espace d’une vraie personne connectée. Vide tant que les réservations et la messagerie ne sont pas branchées. */
+/** Espace d’une vraie personne connectée. */
 export function AccueilReel({ role }: { role: "etudiant" }) {
   const { compte } = useSession();
   const t = TEXTES[role];
-  const menu: LienEspace[] = [{ href: "/tableau-de-bord", nom: "Vue d’ensemble" }];
+  const menu = useMenuEtudiant();
   return (
     <CadreEspace titre={t.titre} menu={menu} actif="Vue d’ensemble">
       <section className="flex flex-col gap-[9px] rounded-[18px] bg-rose p-[18px]">

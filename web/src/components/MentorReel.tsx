@@ -7,6 +7,7 @@ import { AnnuaireDepuisAdresse } from "./AnnuaireDepuisAdresse";
 import { Avatar } from "./Espace";
 import { Icone } from "./Icones";
 import { ReserverReel } from "./ReserverReel";
+import { useSession } from "./Session";
 import { Attente, useDonnees } from "./donnees";
 import { Bouton, Etiquette } from "./ui";
 
@@ -21,6 +22,7 @@ const BLOC = "flex min-w-0 flex-col gap-[13px] rounded-[18px] border border-lign
 
 /** Profil public d’un vrai mentor : /mentors/profil?m=nom */
 export function MentorReel() {
+  const { compte } = useSession();
   const m = useSearchParams().get("m") ?? "";
   const connu = /^[a-z0-9-]+$/.test(m);
   const { donnees: f, erreur } = useDonnees<Fiche>(connu ? `mentors/${m}` : null);
@@ -51,8 +53,15 @@ export function MentorReel() {
               <h2 className="titre text-[23px]/[31px]">À propos</h2>
               <p className="text-[15px]/[23px] break-words whitespace-pre-line text-doux">{f.description}</p>
               <div className="flex flex-wrap gap-[6px]">
+                {f.filiere && <Etiquette ton="sable">{f.filiere}</Etiquette>}
                 {f.langues.map((x) => <Etiquette key={x}>{x}</Etiquette>)}
               </div>
+              {(!compte || compte.role === "etudiant") && (
+                <Bouton href={compte ? `/espace-etudiant/messages?mentor=${f.slug}` : "/connexion"} style="contour" className="self-start px-4 py-[11px]">
+                  <Icone nom="message" />
+                  {`Écrire à ${f.prenom}`}
+                </Bouton>
+              )}
             </section>
             <section className={BLOC}>
               <h2 className="titre text-[23px]/[31px]">Ses disponibilités</h2>

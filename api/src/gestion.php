@@ -32,7 +32,7 @@ function garderCompte(int $id = 0): never
     $hache = is_string($mdp) && $mdp !== '' ? verifierMotDePasse($mdp) : null;
     if (!$id && !$hache) throw new Refus(422, 'Choisis un premier mot de passe pour cette personne.');
     $ville = villeRecue();
-    $valeurs = [$prenom, $nom, $email, texte('nationalite', 'Nationalité', 100), $ville, arrivee(), $mentor ? null : texte('filiere', 'Filière', 150)];
+    $valeurs = [$prenom, $nom, $email, texte('nationalite', 'Nationalité', 100), $ville, arrivee(), texte('filiere', 'Filière', 150)];
     // Un mentor inscrit qui n'a pas encore envoyé son dossier garde ce choix.
     $avecDossier = $mentor && (!$id || $avant['dossier']);
     $formation = $avecDossier ? texte('formation', 'Formation', 190) : null;
