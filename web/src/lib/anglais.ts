@@ -1,5 +1,8 @@
 /** Le site est écrit en français. Ici, chaque texte et sa version anglaise. Un texte absent reste en français. */
 export const TEXTES: Record<string, string> = {
+  "Trop de demandes. Attends une minute.": "Too many requests. Wait a minute.",
+  "Ce mot de passe est trop facile à deviner. Choisis-en un autre.": "This password is too easy to guess. Choose another one.",
+  "Ton mot de passe ne doit pas être ton adresse e-mail.": "Your password must not be your email address.",
   "De toute l’Afrique, vers le Maroc.": "From all over Africa to Morocco.",
   "Globe : un avion relie chaque pays d’Afrique au Maroc": "Globe: a plane links each African country to Morocco",
   "Chiffre d’affaires": "Revenue",

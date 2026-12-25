@@ -61,7 +61,7 @@ export async function appeler<T>(chemin: string, corps?: object): Promise<T> {
     throw new Error("Le serveur ne répond pas. Vérifie ta connexion.");
   }
   const lu = await r.json().catch(() => null);
-  if (!r.ok || lu === null) throw new Error(lu?.erreur ?? (r.status === 413 ? "Tes fichiers sont trop lourds." : "Le serveur a un souci. Réessaie dans un instant."));
+  if (!r.ok || lu === null) throw new Error(lu?.erreur ?? (r.status === 413 ? "Tes fichiers sont trop lourds." : r.status === 429 ? "Trop de demandes. Attends une minute." : "Le serveur a un souci. Réessaie dans un instant."));
   return lu as T;
 }
 

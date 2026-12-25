@@ -9,7 +9,8 @@ services:
       dockerfile: docker/site.Dockerfile
     restart: unless-stopped
     ports:
-      - "${PORT_SITE:-8080}:80"
+      # Visible sur ce PC seulement. Le public passe par le tunnel, en https.
+      - "127.0.0.1:${PORT_SITE:-8080}:80"
     depends_on:
       - api
 

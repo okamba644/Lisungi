@@ -36,6 +36,27 @@ function dechiffrer(string $code, int $conversation, int $auteur): string
     return $clair === false ? 'Message illisible.' : $clair;
 }
 
+/** Le mot joint à une demande de séance, chiffré lui aussi. Il est lié à l'étudiant qui l'a écrit. */
+function ouvrirMot(?string $mot, int $etudiant): ?string
+{
+    return $mot !== null && str_starts_with($mot, 'v1:') ? dechiffrer($mot, 0, $etudiant) : $mot;
+}
+
+/** Les diplômes sont chiffrés sur le disque, chacun lié à son fichier. */
+function chiffrerDiplome(string $contenu, string $chemin): string
+{
+    $n = random_bytes(SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES);
+    return 'LSG1' . $n . sodium_crypto_aead_xchacha20poly1305_ietf_encrypt($contenu, "diplome:$chemin", $n, cleMessages());
+}
+
+function ouvrirDiplome(string $code, string $chemin): string
+{
+    if (!str_starts_with($code, 'LSG1')) return $code; // déposé avant le chiffrement
+    $l = SODIUM_CRYPTO_AEAD_XCHACHA20POLY1305_IETF_NPUBBYTES;
+    $clair = strlen($code) > $l + 4 ? sodium_crypto_aead_xchacha20poly1305_ietf_decrypt(substr($code, 4 + $l), "diplome:$chemin", substr($code, 4, $l), cleMessages()) : false;
+    return $clair === false ? throw new Refus(404, 'Ce diplôme est abîmé.') : $clair;
+}
+
 /** Un étudiant ou un mentor accepté. Le super admin n'a pas accès aux messages. */
 function correspondant(): array
 {

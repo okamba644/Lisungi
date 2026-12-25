@@ -76,7 +76,7 @@ function reserver(): never
         $fin = date('Y-m-d H:i:s', strtotime($debut) + $o['duree_minutes'] * 60);
         sql('INSERT INTO creneaux (mentor_id, debut, fin) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE fin = VALUES(fin)', [$o['mentor_id'], $debut, $fin]);
         $creneau = ligne('SELECT id FROM creneaux WHERE mentor_id = ? AND debut = ?', [$o['mentor_id'], $debut]);
-        sql('INSERT INTO seances (offre_id, etudiant_id, creneau_id, format, message, prix) VALUES (?, ?, ?, ?, ?, ?)', [$o['id'], $u['id'], $creneau['id'], $format, $message, round((float) $o['tarif'] * $o['duree_minutes'] / 60, 2)]);
+        sql('INSERT INTO seances (offre_id, etudiant_id, creneau_id, format, message, prix) VALUES (?, ?, ?, ?, ?, ?)', [$o['id'], $u['id'], $creneau['id'], $format, $message === null ? null : chiffrer($message, 0, (int) $u['id']), round((float) $o['tarif'] * $o['duree_minutes'] / 60, 2)]);
         // Le mot de l'étudiant ouvre aussi leur conversation.
         if ($message !== null) deposer(conversationEntre((int) $u['id'], (int) $o['mentor_id']), (int) $u['id'], $message);
         prevenirSeance((int) $o['mentor_id'], 'seance', 'Nouvelle demande de séance', "{$u['prenom']} {$u['nom']} veut suivre « {$o['intitule']} » le " . quand($debut) . '. Accepte ou refuse depuis ton espace.', '/espace-mentor');
@@ -95,7 +95,7 @@ function lireSeances(string $condition, array $valeurs, string $ordre = 'c.debut
     $maintenant = date('Y-m-d H:i:s');
     sql("UPDATE seances s JOIN creneaux c ON c.id = s.creneau_id SET s.statut = 'terminee' WHERE s.statut = 'confirmee' AND c.fin < ?", [$maintenant]);
     sql("UPDATE seances s JOIN creneaux c ON c.id = s.creneau_id SET s.statut = 'refusee', s.motif_annulation = 'Pas de réponse à temps.' WHERE s.statut = 'demandee' AND c.debut < ?", [$maintenant]);
-    return sql(SEANCES . " WHERE $condition ORDER BY $ordre LIMIT 1000", $valeurs)->fetchAll();
+    return array_map(fn($s) => ['message' => ouvrirMot($s['message'], (int) $s['etudiant_id'])] + $s, sql(SEANCES . " WHERE $condition ORDER BY $ordre LIMIT 1000", $valeurs)->fetchAll());
 }
 
 function mesSeances(array $u): never

@@ -16,13 +16,16 @@ function politique(): void
     if (!in_array(recu()['politique'] ?? null, [true, '1', 'on'], true)) throw new Refus(422, 'Accepte la politique de confidentialité pour continuer.');
 }
 
-/** Freine les essais de mots de passe : 8 échecs par e-mail et 100 par adresse, sur 15 minutes. */
+/**
+ * Freine les essais de mots de passe, sur 15 minutes : 8 échecs par e-mail depuis un même endroit, 50 par e-mail en tout,
+ * 100 par endroit. Un inconnu ne peut donc pas, à lui seul, bloquer la connexion d'une autre personne.
+ */
 function freiner(string $email): void
 {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
     sql('DELETE FROM tentatives_connexion WHERE created_at < NOW() - INTERVAL 1 DAY');
-    $n = ligne('SELECT COALESCE(SUM(email = ?), 0) AS e, COALESCE(SUM(ip = ?), 0) AS i FROM tentatives_connexion WHERE created_at > NOW() - INTERVAL 15 MINUTE', [$email, $ip]);
-    if ($n['e'] >= 8 || $n['i'] >= 100) throw new Refus(429, 'Trop d’essais. Réessaie dans 15 minutes.');
+    $n = ligne('SELECT COALESCE(SUM(email = ? AND ip = ?), 0) AS ici, COALESCE(SUM(email = ?), 0) AS e, COALESCE(SUM(ip = ? AND email <> "inscription"), 0) AS i FROM tentatives_connexion WHERE created_at > NOW() - INTERVAL 15 MINUTE', [$email, $ip, $email, $ip]);
+    if ($n['ici'] >= 8 || $n['e'] >= 50 || $n['i'] >= 100) throw new Refus(429, 'Trop d’essais. Réessaie dans 15 minutes.');
 }
 
 function seConnecter(): never
@@ -49,7 +52,11 @@ function sInscrire(): never
     $role = recu()['role'] ?? '';
     if (!in_array($role, ['etudiant', 'mentor'], true)) throw new Refus(422, 'Choisis Étudiant ou Mentor.'); // jamais « admin »
     $email = email();
+    // Pas de comptes créés à la chaîne par un robot.
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    if (ligne("SELECT COUNT(*) AS n FROM tentatives_connexion WHERE email = 'inscription' AND ip = ? AND created_at > NOW() - INTERVAL 1 HOUR", [$ip])['n'] >= 40) throw new Refus(429, 'Beaucoup d’inscriptions depuis cet endroit. Réessaie dans une heure.');
     $mdp = recu()['mot_de_passe'] ?? '';
+    if (is_string($mdp) && mb_strtolower($mdp) === $email) throw new Refus(422, 'Ton mot de passe ne doit pas être ton adresse e-mail.');
     $hache = verifierMotDePasse(is_string($mdp) ? $mdp : '');
     try {
         sql("INSERT INTO utilisateurs (role, prenom, nom, email, mot_de_passe) VALUES (?, '', '', ?, ?)", [$role, $email, $hache]);
@@ -57,7 +64,9 @@ function sInscrire(): never
         if (($e->errorInfo[1] ?? 0) === 1062) throw new Refus(409, 'Un compte existe déjà avec cet e-mail. Connecte-toi.');
         throw $e;
     }
-    entrer((int) base()->lastInsertId(), $hache);
+    $id = (int) base()->lastInsertId();
+    sql("INSERT INTO tentatives_connexion (email, ip) VALUES ('inscription', ?)", [$ip]);
+    entrer($id, $hache);
     repondre(['compte' => compte(moi())], 201);
 }
 
@@ -168,8 +177,9 @@ function envoyerDossier(): never
             }
             foreach ($diplomes as $d) {
                 $chemin = bin2hex(random_bytes(16)) . '.' . TYPES_DIPLOME[$d['type']];
-                if (!move_uploaded_file($d['tmp'], "$range/$chemin")) throw new RuntimeException('Diplôme non enregistré');
                 $poses[] = $chemin;
+                $code = chiffrerDiplome((string) file_get_contents($d['tmp']), $chemin);
+                if (file_put_contents("$range/$chemin", $code) !== strlen($code)) throw new RuntimeException('Diplôme non enregistré');
                 sql('INSERT INTO diplomes (dossier_id, nom_fichier, chemin, type_mime, taille_octets) VALUES (?, ?, ?, ?, ?)', [$dossier, $d['nom'], $chemin, $d['type'], $d['taille']]);
             }
             if ($photo) garderPhoto((int) $id, $photo, $album);

@@ -103,9 +103,13 @@ function liste(string $cle, array $permis, string $nom): array
     return $v ?: throw new Refus(422, "Choisis au moins une réponse pour « $nom ».");
 }
 
+/** Les mots de passe que les robots essaient en premier. */
+const TROP_CONNUS = ['12345678', '123456789', '1234567890', '0123456789', '87654321', '11111111', '00000000', 'password', 'password1', 'motdepasse', 'motdepasse1', 'azertyuiop', 'azerty123', 'azerty1234', 'qwertyuiop', 'qwerty123', 'iloveyou', 'jetaime123', 'bonjour123', 'lisungi123', 'lisungi1', 'maroc123', 'maroc2026', 'football', 'admin123', 'abcd1234', 'abc12345', '1q2w3e4r'];
+
 function verifierMotDePasse(string $mdp): string
 {
     if (mb_strlen($mdp) < 8) throw new Refus(422, 'Le mot de passe doit avoir 8 caractères minimum.');
+    if (in_array(mb_strtolower($mdp), TROP_CONNUS, true) || preg_match('/^(.)\1+$/u', $mdp)) throw new Refus(422, 'Ce mot de passe est trop facile à deviner. Choisis-en un autre.');
     if (strlen($mdp) > 72) throw new Refus(422, 'Le mot de passe est trop long.'); // limite de bcrypt
     return password_hash($mdp, PASSWORD_BCRYPT, ['cost' => 12]);
 }
@@ -120,7 +124,8 @@ function ouvrirSession(): void
     session_name('lisungi');
     $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
     session_set_cookie_params(['lifetime' => 14 * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
-    session_start();
+    // Un simple visiteur n'a pas de session : un robot ne peut pas remplir le disque.
+    if (isset($_COOKIE['lisungi'])) session_start();
 }
 
 /** Change avec le mot de passe : les appareils déjà connectés sont alors déconnectés. */
@@ -131,6 +136,7 @@ function marque(?string $hache): string
 
 function entrer(int $id, ?string $hache): void
 {
+    if (session_status() !== PHP_SESSION_ACTIVE) session_start();
     session_regenerate_id(true);
     $_SESSION['id'] = $id;
     $_SESSION['marque'] = marque($hache);
@@ -139,7 +145,7 @@ function entrer(int $id, ?string $hache): void
 function sortir(): void
 {
     $_SESSION = [];
-    session_destroy();
+    if (session_status() === PHP_SESSION_ACTIVE) session_destroy();
     setcookie('lisungi', '', ['expires' => 1, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
 }
 

@@ -67,12 +67,13 @@ function diplome(int $id): never
     $d = ligne('SELECT nom_fichier, chemin, type_mime FROM diplomes WHERE id = ?', [$id]) ?? throw new Refus(404, 'Ce diplôme n’existe pas.');
     $f = (getenv('DOSSIER_DONNEES') ?: '/donnees') . '/diplomes/' . basename($d['chemin']);
     if (!is_file($f)) throw new Refus(404, 'Le fichier est introuvable.');
+    $clair = ouvrirDiplome((string) file_get_contents($f), basename($d['chemin']));
     header('Content-Type: ' . $d['type_mime']);
-    header('Content-Length: ' . filesize($f));
+    header('Content-Length: ' . strlen($clair));
     header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($d['nom_fichier']));
     header('Cache-Control: private, no-store');
     header('X-Content-Type-Options: nosniff');
-    readfile($f);
+    echo $clair;
     exit;
 }
 

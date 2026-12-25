@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Lancé tout seul à chaque démarrage. N'efface jamais rien, peut être relancé sans risque.
 if (PHP_SAPI !== 'cli') exit(1);
 require __DIR__ . '/src/outils.php';
+require __DIR__ . '/src/messages.php';
 
 const AJOUTS = [
     ['seances', 'lien_visio', "ALTER TABLE seances ADD COLUMN lien_visio VARCHAR(500) NULL DEFAULT NULL COMMENT 'Lien donné par le mentor' AFTER message"],
@@ -26,6 +27,29 @@ CREATE TABLE IF NOT EXISTS pieces_jointes (
 SQL],
 ];
 
+/** Chiffre les mots et les diplômes reçus avant cette version. */
+function chiffrerAncien(): void
+{
+    $dossier = getenv('DOSSIER_DONNEES') ?: '/donnees';
+    $mots = sql("SELECT id, etudiant_id, message FROM seances WHERE message IS NOT NULL AND message NOT LIKE 'v1:%'")->fetchAll();
+    $diplomes = array_filter(glob("$dossier/diplomes/*") ?: [], fn($f) => is_file($f) && !str_ends_with($f, '.tmp') && file_get_contents($f, false, null, 0, 4) !== 'LSG1');
+    if (!$mots && !$diplomes) return;
+    // Créée ici, la clé doit rester lisible par le serveur du site.
+    $neuve = !is_file("$dossier/cle-messages");
+    cleMessages();
+    $gens = fileowner($dossier);
+    if ($neuve && $gens !== false) chown("$dossier/cle-messages", $gens);
+    foreach ($mots as $m) sql('UPDATE seances SET message = ? WHERE id = ? AND message = ?', [chiffrer($m['message'], 0, (int) $m['etudiant_id']), $m['id'], $m['message']]);
+    foreach ($diplomes as $f) {
+        $code = chiffrerDiplome((string) file_get_contents($f), basename($f));
+        if (file_put_contents("$f.tmp", $code) !== strlen($code)) throw new RuntimeException('disque plein ?');
+        chown("$f.tmp", (int) fileowner($f));
+        chmod("$f.tmp", 0600);
+        rename("$f.tmp", $f);
+    }
+    echo 'Chiffré : ' . count($mots) . ' mot(s), ' . count($diplomes) . " diplôme(s)\n";
+}
+
 for ($n = 1; ; $n++) {
     try {
         foreach (AJOUTS as [$table, $colonne, $requete]) {
@@ -33,6 +57,7 @@ for ($n = 1; ; $n++) {
             base()->exec($requete);
             echo "Base mise à jour : $table.$colonne\n";
         }
+        chiffrerAncien();
         exit(0);
     } catch (Throwable $e) {
         fwrite(STDERR, 'Mise à jour de la base, essai ' . $n . ' : ' . $e->getMessage() . "\n");
