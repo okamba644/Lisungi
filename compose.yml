@@ -75,6 +75,27 @@ services:
       base:
         condition: service_healthy
 
+  # Essai gratuit, sans compte ni domaine : l'adresse change a chaque demarrage.
+  # docker compose --profile essai up -d essai   puis   docker compose logs essai
+  essai:
+    image: cloudflare/cloudflared:latest
+    profiles: ["essai"]
+    command: tunnel --no-autoupdate --protocol http2 --url http://site:80
+    depends_on:
+      - site
+
+  # Adresse fixe : demande un domaine relie a Cloudflare, et TUNNEL_TOKEN dans .env.
+  # docker compose --profile enligne up -d tunnel
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["enligne"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --protocol http2 run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - site
+
 volumes:
   donnees_api:
   donnees_base:
